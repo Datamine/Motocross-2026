@@ -6,7 +6,7 @@ import fs from 'node:fs';
 // Exercise the actual UI and animation loop without a browser dependency.
 // Drawing is checked for invalid numeric arguments; visual QA needs a browser.
 function createGame({width=1280,height=720,imageState='loaded',decodeState='ready',idleCallbacks=false,initialStorage={},capturePaths=false,refreshRate=60}={}){
-  const listeners={},elements=new Map(),timers=[],saved={...initialStorage},imageObjects=[],pendingDecodes=[],imageRequests=[],imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,currentPath=[];
+  const listeners={},elements=new Map(),touchButtons=new Map(),timers=[],saved={...initialStorage},imageObjects=[],pendingDecodes=[],imageRequests=[],imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,observedCamera,resizeCallback,currentPath=[];
   const drawing=new Proxy({
     createLinearGradient:()=>({addColorStop(){}}),
     createPattern(source,repetition){const pattern={source,repetition};patterns.push(pattern);return pattern;},
@@ -53,6 +53,9 @@ function createGame({width=1280,height=720,imageState='loaded',decodeState='read
   }
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   for(const [,id] of html.matchAll(/id="([^"]+)"/g))element(id);
+  for(const [,key] of html.matchAll(/<button\b[^>]*data-key="([^"]+)"/g)){
+    const button=element(`touch-${key}`);button.dataset.key=key;touchButtons.set(key,button);
+  }
   const sandbox={console,Math,devicePixelRatio:1,
     // UI tests check which sprite and paint are requested; pixel processing
     // and delayed decoding are exercised by rider-sprites.test.mjs.
@@ -63,10 +66,10 @@ function createGame({width=1280,height=720,imageState='loaded',decodeState='read
       get src(){return this._src;}
       decode(){this.decodeCalls=(this.decodeCalls||0)+1;return {then:(resolve,reject)=>{if(decodeState==='pending')pendingDecodes.push({image:this,resolve,reject});else resolve();}};}
     },
-    document:{body:element('body'),documentElement:element('root'),getElementById:id=>elements.get(id)||null,createElement:()=>element(`created-${elements.size}`),get activeElement(){return active;},querySelectorAll:()=>[],addEventListener(type,fn){listeners[`document:${type}`]=fn;}},
+    document:{body:element('body'),documentElement:element('root'),getElementById:id=>elements.get(id)||null,createElement:()=>element(`created-${elements.size}`),get activeElement(){return active;},querySelectorAll:selector=>selector==='[data-key]'?[...touchButtons.values()]:[],addEventListener(type,fn){listeners[`document:${type}`]=fn;}},
     window:{addEventListener(type,fn){listeners[type]=fn;}},
     localStorage:{getItem:key=>saved[key]??null,setItem:(key,value)=>saved[key]=value},
-    ResizeObserver:class{constructor(callback){this.callback=callback;}observe(){this.callback();}},
+    ResizeObserver:class{constructor(callback){resizeCallback=callback;}observe(){resizeCallback();}},
     requestAnimationFrame:fn=>frame=fn,
     setTimeout:(fn,delay)=>timers.push({fn,at:now+delay})
   };
@@ -75,6 +78,8 @@ function createGame({width=1280,height=720,imageState='loaded',decodeState='read
   vm.runInContext(fs.readFileSync(new URL('../public/engine.js',import.meta.url),'utf8'),context,{filename:'engine.js'});
   const OriginalRide=context.DustlineEngine.Ride;
   context.DustlineEngine.Ride=class extends OriginalRide{constructor(...args){super(...args);observedRide=this;}};
+  const OriginalCamera=context.DustlineEngine.Camera;
+  context.DustlineEngine.Camera=class extends OriginalCamera{constructor(...args){super(...args);observedCamera=this;}};
   vm.runInContext(fs.readFileSync(new URL('../public/rider.js',import.meta.url),'utf8'),context,{filename:'rider.js'});
   vm.runInContext(fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8'),context,{filename:'game.js'});
   const key=(key,type='keydown',options={})=>listeners[type]({key,preventDefault(){},repeat:false,...options});
@@ -97,8 +102,25 @@ function createGame({width=1280,height=720,imageState='loaded',decodeState='read
     advance(.05);
   }
   function settleDecodes(src,reject=false){for(const pending of pendingDecodes.splice(0))if(!src||pending.image.src===src)(reject?pending.reject:pending.resolve)();else pendingDecodes.push(pending);}
-  return {element,key,advance,action,selectTrack,fall,saved,imageObjects,resolveDecodes:src=>settleDecodes(src),rejectDecodes:src=>settleDecodes(src,true),imageRequests,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get activeElement(){return active;},get ride(){return observedRide;}};
+  function resizeViewport(w,h){width=w;height=h;resizeCallback();}
+  return {element,key,advance,action,selectTrack,fall,saved,touchButtons,resizeViewport,imageObjects,resolveDecodes:src=>settleDecodes(src),rejectDecodes:src=>settleDecodes(src,true),imageRequests,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get activeElement(){return active;},get ride(){return observedRide;},get camera(){return observedCamera;}};
 }
+
+test('touch throttle only accelerates while held and rotation releases input while widening the view',()=>{
+  const g=createGame({width:390,height:844}),up=g.touchButtons.get('ArrowUp');
+  g.ride.track={...g.ride.track,points:[[0,500],[100000,500]],gaps:[],length:100000};
+  assert.equal(up.classList.contains('held'),false);g.advance(.1);assert.equal(g.ride.vx,0);
+  const pointer={preventDefault(){},pointerId:1};up.dispatch('pointerdown',pointer);g.advance(.25);
+  assert.ok(g.ride.vx>100);assert.equal(up.classList.contains('held'),true);
+  up.dispatch('pointerup',pointer);const releasedSpeed=g.ride.vx;g.advance(.15);
+  assert.ok(g.ride.vx<releasedSpeed);assert.equal(up.classList.contains('held'),false);
+  up.dispatch('pointerdown',pointer);g.advance(.1);const portraitWidth=390/g.camera.baseScale;
+  g.resizeViewport(844,390);assert.ok(844/g.camera.baseScale>portraitWidth*2.4);
+  assert.ok([...g.touchButtons.values()].every(button=>!button.classList.contains('held')),'rotation clears every pressed highlight');
+  const rotatedSpeed=g.ride.vx;g.advance(.15);assert.ok(g.ride.vx<rotatedSpeed,'rotation cannot leave throttle stuck on');
+  up.dispatch('pointerdown',pointer);g.advance(.1);up.dispatch('pointercancel',pointer);
+  assert.equal(up.classList.contains('held'),false);
+});
 
 test('every shipped image file is requested by the game and every requested image file exists',()=>{
   const g=createGame();

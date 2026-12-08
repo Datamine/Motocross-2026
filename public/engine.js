@@ -409,8 +409,9 @@ class Camera{
   constructor(width=1280,height=720){this.x=0;this.y=0;this.baselineY=0;this.groundY=null;this.resize(width,height);}
   resize(width,height){
     this.width=Math.max(1,width);this.height=Math.max(1,height);
-    // A fixed, slightly wider view gives jumps room without changing bike size.
-    this.baseScale=Math.min(this.height/900,this.width/1000)*1.2;this.scale=this.baseScale;
+    // Compact landscape shows 25% more terrain. Zoom stays fixed until resize.
+    const compactLandscape=this.width>this.height&&this.height<=600;
+    this.baseScale=Math.min(this.height/900,this.width/1000)*1.2*(compactLandscape?.8:1);this.scale=this.baseScale;
   }
   update(ride,dt,{snap=false}={}){
     this.scale=this.baseScale;

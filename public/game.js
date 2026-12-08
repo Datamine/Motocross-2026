@@ -173,7 +173,7 @@ function updateCamera(dt=0,snap=false){
   const frame=viewCamera.update(visualRide,dt,{snap});
   cameraX=frame.x;cameraY=frame.y;scale=frame.scale;viewW=frame.viewW;viewH=frame.viewH;
 }
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);viewCamera.resize(W,H);updateCamera(0,true);}
+function resize(){const r=canvas.getBoundingClientRect();if(W!==r.width||H!==r.height)releaseControls();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);viewCamera.resize(W,H);updateCamera(0,true);}
 new ResizeObserver(resize).observe(canvas);
 function stroke(points,color,width=2){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
 function polygon(points,color){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=color;ctx.fill();}

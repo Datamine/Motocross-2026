@@ -12,13 +12,30 @@ const riderPosition=(frame,ride,height)=>(ride.y-34*Math.cos(ride.angle)-frame.y
 test('riding and opening views put the character 25–30% above the bottom with less ground filling the screen',()=>{
   for(const [width,height] of [[1280,720],[390,844],[844,390]]){
     const r=new Ride(),camera=new Camera(width,height);
-    assert.equal(camera.baseScale,Math.min(height/900,width/1000)*1.2,'rider and terrain remain 20% larger');
+    const expected=Math.min(height/900,width/1000)*1.2*(width>height&&height<=600?.8:1);
+    assert.equal(camera.baseScale,expected,'compact landscape uses its own wider fixed view');
     for(const intro of [false,true]){
       const f=camera.update(r,0,{snap:true,intro});assertRiderVisible(f,r,height);
       const position=riderPosition(f,r,height);assert.ok(position>=.70-1e-6&&position<=.75+1e-6);
       const ground=(terrain(r.track,r.x)-f.y)*f.scale/height;
       assert.ok(ground>.72&&ground<.83,'only the lower part of the screen is filled with earth');assert.equal(f.scale,camera.baseScale);
     }
+  }
+});
+
+test('rotating a phone reveals more horizontal terrain and keeps the new zoom fixed during jumps',()=>{
+  for(const [short,long] of [[360,800],[390,844],[430,932]]){
+    const r=new Ride(),camera=new Camera(short,long),portrait=camera.update(r,0,{snap:true});
+    camera.resize(long,short);const landscape=camera.update(r,0,{snap:true});
+    const oldLandscapeWidth=long/(Math.min(short/900,long/1000)*1.2);
+    assert.ok(Math.abs(landscape.viewW/oldLandscapeWidth-1.25)<1e-8,'landscape gains 25% over the previous framing');
+    assert.ok(landscape.viewW>portrait.viewW*2.4,'rotation gives a substantially wider look ahead');
+    for(const altitude of [75,300,800,300,0]){
+      r.y=480-altitude;r.contacts=altitude?0:2;
+      const f=camera.update(r,1/60);assert.equal(f.scale,landscape.scale);assertRiderVisible(f,r,short);
+    }
+    camera.resize(short,long);r.y=480;r.contacts=2;
+    assert.deepEqual(camera.update(r,0,{snap:true}),portrait,'portrait framing returns when the phone is turned back');
   }
 });
 
