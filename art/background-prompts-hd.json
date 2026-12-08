@@ -1,0 +1,151 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "purpose": "Higher-resolution panoramic backgrounds, assembled from native detail panels",
+  "panelOverlapFraction": 0.1,
+  "prompts": [
+    {
+      "id": "desert",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Desert Run. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/desert.png",
+      "output": "dist/assets/backgrounds/desert-left-hd.png"
+    },
+    {
+      "id": "desert",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Desert Run. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/desert.png",
+      "output": "dist/assets/backgrounds/desert-center-hd.png"
+    },
+    {
+      "id": "desert",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Desert Run. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/desert.png",
+      "output": "dist/assets/backgrounds/desert-right-hd.png"
+    },
+    {
+      "id": "meadow",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Greenfield. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/meadow.png",
+      "output": "dist/assets/backgrounds/meadow-left-hd.png"
+    },
+    {
+      "id": "meadow",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Greenfield. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/meadow.png",
+      "output": "dist/assets/backgrounds/meadow-center-hd.png"
+    },
+    {
+      "id": "meadow",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Greenfield. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/meadow.png",
+      "output": "dist/assets/backgrounds/meadow-right-hd.png"
+    },
+    {
+      "id": "park",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Stunt Park. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/park.png",
+      "output": "dist/assets/backgrounds/park-left-hd.png"
+    },
+    {
+      "id": "park",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Stunt Park. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/park.png",
+      "output": "dist/assets/backgrounds/park-center-hd.png"
+    },
+    {
+      "id": "park",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Stunt Park. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/park.png",
+      "output": "dist/assets/backgrounds/park-right-hd.png"
+    },
+    {
+      "id": "alpine",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Alpine Pass. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/alpine.png",
+      "output": "dist/assets/backgrounds/alpine-left-hd.png"
+    },
+    {
+      "id": "alpine",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Alpine Pass. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/alpine.png",
+      "output": "dist/assets/backgrounds/alpine-center-hd.png"
+    },
+    {
+      "id": "alpine",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Alpine Pass. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/alpine.png",
+      "output": "dist/assets/backgrounds/alpine-right-hd.png"
+    },
+    {
+      "id": "volcano",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Lava Lands. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/volcano.png",
+      "output": "dist/assets/backgrounds/volcano-left-hd.png"
+    },
+    {
+      "id": "volcano",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Lava Lands. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/volcano.png",
+      "output": "dist/assets/backgrounds/volcano-center-hd.png"
+    },
+    {
+      "id": "volcano",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Lava Lands. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/volcano.png",
+      "output": "dist/assets/backgrounds/volcano-right-hd.png"
+    },
+    {
+      "id": "city",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS LEFT REGION, covering horizontal 0% to 36% of the reference and its entire vertical extent. This is the left panel of a three-panel, higher-resolution panorama for Neon Rooftops. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/city.png",
+      "output": "dist/assets/backgrounds/city-left-hd.png"
+    },
+    {
+      "id": "city",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS CENTER REGION, covering horizontal 32% to 68% of the reference and its entire vertical extent. This is the center panel of a three-panel, higher-resolution panorama for Neon Rooftops. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/city.png",
+      "output": "dist/assets/backgrounds/city-center-hd.png"
+    },
+    {
+      "id": "city",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. The reference is a full wide 3:1 game landscape. Produce a SQUARE HIGH-DETAIL REPAINT OF ONLY ITS RIGHT REGION, covering horizontal 64% to 100% of the reference and its entire vertical extent. This is the right panel of a three-panel, higher-resolution panorama for Neon Rooftops. DO NOT fit or squeeze the whole reference scene into this square. Enlarge and freshly repaint only the specified crop, adding crisp native fine detail to rock strata, foliage, clouds or architecture as appropriate. Preserve the reference's exact landmarks, skyline, horizon height, color palette, light direction, atmosphere, and local composition in the cropped region, so neighboring overlapping panels align. The adjacent panels overlap this one slightly. No major new objects, no scene redesign, no frames, no text, no logos, no UI, no motorcycle or rider. Do not add foreground driving roads. Keep the gorgeous painterly environment art of the reference.",
+      "reference": "dist/assets/backgrounds/city.png",
+      "output": "dist/assets/backgrounds/city-right-hd.png"
+    },
+    {
+      "id": "space",
+      "part": "left",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. Generate a SQUARE high-detail image of quiet nearly BLACK outer space. This is the left panel of a three-panel deep-space panorama. Empty black space with a few sparse tiny white stars and barely visible charcoal interstellar dust. No planets. About 90% of the image must be true near-black (#020306). Restrained gray and very dark desaturated blue only, extremely low saturation. All four edges mostly black for clean panel joins. No foreground scenery, NO ROAD OR PATH, no ribbon, no rainbow, no colored arcs, no aurora, no colorful nebula, no crystals, no interface, no letters, no watermark. Important: this is an empty SPACE BACKGROUND ONLY.",
+      "output": "dist/assets/backgrounds/space-left-hd.png"
+    },
+    {
+      "id": "space",
+      "part": "center",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. Generate a SQUARE high-detail image of quiet nearly BLACK outer space. This is the center panel of a three-panel deep-space panorama. One realistic dim charcoal ringed planet, with a thin desaturated steel-blue crescent, occupying only 25 percent of the panel. About 90% of the image must be true near-black (#020306). Restrained gray and very dark desaturated blue only, extremely low saturation. All four edges mostly black for clean panel joins. No foreground scenery, NO ROAD OR PATH, no ribbon, no rainbow, no colored arcs, no aurora, no colorful nebula, no crystals, no interface, no letters, no watermark. Important: this is an empty SPACE BACKGROUND ONLY.",
+      "output": "dist/assets/backgrounds/space-center-hd.png"
+    },
+    {
+      "id": "space",
+      "part": "right",
+      "prompt": "Use case: stylized-concept. Asset type: high-resolution game background panorama panel. Render the square image at native 2048 x 2048 detail if supported, at the highest available native image resolution. Generate a SQUARE high-detail image of quiet nearly BLACK outer space. This is the right panel of a three-panel deep-space panorama. Empty black space with a few sparse tiny white stars and barely visible charcoal interstellar dust. No planets. About 90% of the image must be true near-black (#020306). Restrained gray and very dark desaturated blue only, extremely low saturation. All four edges mostly black for clean panel joins. No foreground scenery, NO ROAD OR PATH, no ribbon, no rainbow, no colored arcs, no aurora, no colorful nebula, no crystals, no interface, no letters, no watermark. Important: this is an empty SPACE BACKGROUND ONLY.",
+      "output": "dist/assets/backgrounds/space-right-hd.png"
+    }
+  ]
+}

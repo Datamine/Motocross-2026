@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="640 -5 256 256">
+  <title>Motocross Worldwide helmet</title>
+  <!-- Simplified from the helmet in assets/rider/dirtbike-ridden-v2.png. -->
+  <path d="M684 29C719 19 752 19 779 28C810 40 843 63 880 79Q888 83 881 88L830 94L819 103L822 116L814 147L831 158L840 174L828 212Q821 225 814 222L656 139Q652 136 655 127L660 114L663 79Q665 58 681 41Z" fill="#e8e2c6" stroke="#202d30" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M684 29C719 21 751 22 776 30C794 37 815 50 829 61L800 65L774 79L719 48L688 42Z" fill="#faf5df"/>
+  <path d="M727 40C754 38 780 46 805 67L790 67C772 54 751 46 727 40Z" fill="#263337"/>
+  <path d="M684 39L716 91L675 71Z" fill="#aaa98b"/>
+  <path d="M777 72C800 61 823 65 850 74L880 81L881 87L787 98Q766 101 760 89Z" fill="#d7cfab" stroke="#202d30" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M783 77C811 67 837 77 859 81L784 87Z" fill="#f5efd6"/>
+  <path d="M657 127L763 174L815 214L828 182L840 174L828 212L817 222L655 139Z" fill="#aaa98b"/>
+  <path d="M675 139L712 150L755 177L748 184L679 148Z" fill="#737d6d"/>
+  <path d="M660 69L698 87L758 105L752 130L695 112L657 96L654 90Z" fill="#394145" stroke="#202d30" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M748 102L761 106L755 132L743 128Z" fill="#c7ccc1" stroke="#202d30" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M764 110Q792 99 822 103Q834 105 829 113L822 145Q820 153 809 158Q801 162 790 155L769 142Q763 138 762 129Z" fill="#202d30"/>
+  <path d="M786 114Q805 108 823 111L817 142Q812 151 806 150L784 137Z" fill="#717e7c" stroke="#b3baac" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M799 114L807 113L798 142L790 137Z" fill="#cdd1bc"/>
+  <path d="M815 172L840 174L828 211L819 217Z" fill="#e8e2c6"/>
+  <path d="M825 184L833 181L826 201L821 207Z" fill="#202d30"/>
+  <path d="M684 29C719 19 752 19 779 28C810 40 843 63 880 79Q888 83 881 88L830 94L819 103L822 116L814 147L831 158L840 174L828 212Q821 225 814 222L656 139Q652 136 655 127L660 114L663 79Q665 58 681 41Z" fill="none" stroke="#202d30" stroke-width="7" stroke-linejoin="round"/>
+</svg>

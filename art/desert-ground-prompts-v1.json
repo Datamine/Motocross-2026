@@ -1,0 +1,12 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "purpose": "Seamless Desert Run sandstone substrate and cliff walls",
+  "prompts": [
+    {
+      "id": "sandstone-ground",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept.\nAsset type: seamless repeating sandstone cliff material for the foreground ground substrate of a premium 2D side-scrolling desert motocross game.\nPrimary request: a beautiful, cohesive, high-resolution sandstone rock-face texture, filling the entire square image edge to edge. A large natural expanse of warm weathered desert sandstone seen straight-on in orthographic side elevation. Broad gently undulating sedimentary strata, fine sand grain, subtle mineral mottling and softly eroded shallow fissures. Warm muted terracotta, dusty ochre, caramel and copper sandstone, with subdued cream mineral seams. Painterly material realism with polished game-art craftsmanship, restrained contrast, no harsh black cracks and no repetitive geometric outlines. Larger quiet areas between sparse fine details so a small rider remains easy to read above it.\nComposition: flat material swatch only, uniform scale across the frame, seamless tiling in BOTH horizontal and vertical directions, edges must join naturally without border seams. Highest native square resolution. The whole image is stone, including every edge. Uniform soft ambient lighting; no directional scene-wide shading, no vignette.\nConstraints: opaque background; no sky, horizon, road surface, grass, vegetation, objects, rocks sitting on a ground plane, buildings, riders, bikes, text, symbols, frame, watermark or perspective. No isolated boulder outlines, brick-like pattern, high-contrast stripes, crosshatching or busy noise. This is a continuous cliff-face material that will repeat inside curved ground shapes and down deep chasm walls.",
+      "output": "dist/assets/desert/sandstone-ground-v1.png"
+    }
+  ]
+}

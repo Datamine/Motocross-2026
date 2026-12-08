@@ -1,0 +1,7 @@
+{
+  "name": "dustline-motocross",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "python3 -m http.server 5173 --directory dist", "check": "node --check dist/game.js && node --check dist/engine.js && node --check dist/rider.js && node --check dist/rider-sprites.js && node --check dist/rider-art.js", "test": "node --test tests/*.test.js"}
+}
