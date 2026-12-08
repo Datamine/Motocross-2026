@@ -5,12 +5,12 @@ import fs from 'node:fs';
 
 // Exercise the actual UI and animation loop without a browser dependency.
 // Drawing is checked for invalid numeric arguments; visual QA needs a browser.
-function createGame({width=1280,height=720,imageState='loaded',initialStorage={},capturePaths=false,refreshRate=60}={}){
-  const listeners={},elements=new Map(),timers=[],saved={...initialStorage},imageRequests=[],imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,currentPath=[];
+function createGame({width=1280,height=720,imageState='loaded',decodeState='ready',idleCallbacks=false,initialStorage={},capturePaths=false,refreshRate=60}={}){
+  const listeners={},elements=new Map(),timers=[],saved={...initialStorage},imageObjects=[],pendingDecodes=[],imageRequests=[],imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,currentPath=[];
   const drawing=new Proxy({
     createLinearGradient:()=>({addColorStop(){}}),
     createPattern(source,repetition){const pattern={source,repetition};patterns.push(pattern);return pattern;},
-    drawImage(image,x,y,w,h){for(const n of [x,y,w,h])assert.ok(Number.isFinite(n));assert.ok(w>0&&h>0);imageDraws.push({src:image.src,backdrop:image.dataset?.backdrop,x,y,w,h});if(capturePaths)paintOrder.push({op:'image',src:image.src});}
+    drawImage(image,x,y,w,h){for(const n of [x,y,w,h])assert.ok(Number.isFinite(n));assert.ok(w>0&&h>0);imageDraws.push({src:image.src,backdrop:image.dataset?.backdrop,terrainPreview:image.dataset?.terrainPreview,x,y,w,h});if(capturePaths)paintOrder.push({op:'image',src:image.src});}
   },{get(target,key){return key in target?target[key]:(...args)=>{
     if(key==='fill'||key==='fillRect')colors.add(target.fillStyle);if(key==='stroke')colors.add(target.strokeStyle);
     if(capturePaths&&(key==='fillRect'||key==='fill'||key==='stroke'))paintOrder.push({op:key,color:key==='stroke'?target.strokeStyle:target.fillStyle});
@@ -33,7 +33,7 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
       if(id!=='modal')return [];
       if(parsedSource!==el.innerHTML){
         parsedSource=el.innerHTML;parsed=[];revision++;
-        for(const [index,match] of [...el.innerHTML.matchAll(/<(button|input|canvas)\b([^>]*)>/g)].entries()){
+        for(const [index,match] of [...el.innerHTML.matchAll(/<(button|input|canvas|a)\b([^>]*)>/g)].entries()){
           const node=element(`modal-child-${revision}-${index}`);node.tagName=match[1].toUpperCase();
           for(const attr of match[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)){
             node.attributes[attr[1]]=attr[2]??'';
@@ -45,8 +45,8 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
         }
       }
       return parsed.filter(node=>selector.split(',').some(part=>{
-        const attr=part.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
-        return attr?Object.hasOwn(node.attributes,attr[1])&&(attr[2]===undefined||node.attributes[attr[1]]===attr[2]):node.tagName===part.toUpperCase();
+        const attr=part.match(/^([a-z]+)?\[([\w-]+)(?:="([^"]*)")?\]$/i);
+        return attr?(!attr[1]||node.tagName===attr[1].toUpperCase())&&Object.hasOwn(node.attributes,attr[2])&&(attr[3]===undefined||node.attributes[attr[2]]===attr[3]):node.tagName===part.toUpperCase();
       }));
     }
     elements.set(id,el);return el;
@@ -58,8 +58,10 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     // and delayed decoding are exercised by rider-sprites.test.mjs.
     DustlineSprites:{prepare:()=>true,draw(ctx,ride,look){spriteDraws.push({...look});spritePoses.push({x:ride.x,y:ride.y,angle:ride.angle,wheelSpin:ride.wheelSpin});ctx.drawImage({src:`embedded-rider:${look.vehicle}`},ride.x-55,ride.y-95,110,115);return true;}},
     Image:class{
+      constructor(){imageObjects.push(this);}
       set src(value){this._src=value;imageRequests.push(value);this.naturalWidth=imageState==='loaded'?1254:0;this.naturalHeight=imageState==='loaded'?1254:0;if(imageState==='loaded')this.onload?.();else if(imageState==='failed')this.onerror?.();}
       get src(){return this._src;}
+      decode(){this.decodeCalls=(this.decodeCalls||0)+1;return {then:(resolve,reject)=>{if(decodeState==='pending')pendingDecodes.push({image:this,resolve,reject});else resolve();}};}
     },
     document:{body:element('body'),documentElement:element('root'),getElementById:id=>elements.get(id)||null,createElement:()=>element(`created-${elements.size}`),get activeElement(){return active;},querySelectorAll:()=>[],addEventListener(type,fn){listeners[`document:${type}`]=fn;}},
     window:{addEventListener(type,fn){listeners[type]=fn;}},
@@ -68,6 +70,7 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     requestAnimationFrame:fn=>frame=fn,
     setTimeout:(fn,delay)=>timers.push({fn,at:now+delay})
   };
+  if(idleCallbacks)sandbox.requestIdleCallback=fn=>timers.push({fn:()=>fn({didTimeout:false,timeRemaining:()=>8}),at:now+16});
   const context=vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(new URL('../public/engine.js',import.meta.url),'utf8'),context,{filename:'engine.js'});
   const OriginalRide=context.DustlineEngine.Ride;
@@ -93,7 +96,8 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     observedRide.angle=Math.PI;observedRide.groundGrace=0;observedRide.contacts=0;
     advance(.05);
   }
-  return {element,key,advance,action,selectTrack,fall,saved,imageRequests,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get ride(){return observedRide;}};
+  function settleDecodes(src,reject=false){for(const pending of pendingDecodes.splice(0))if(!src||pending.image.src===src)(reject?pending.reject:pending.resolve)();else pendingDecodes.push(pending);}
+  return {element,key,advance,action,selectTrack,fall,saved,imageObjects,resolveDecodes:src=>settleDecodes(src),rejectDecodes:src=>settleDecodes(src,true),imageRequests,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get activeElement(){return active;},get ride(){return observedRide;}};
 }
 
 test('every shipped image file is requested by the game and every requested image file exists',()=>{
@@ -108,6 +112,56 @@ test('every shipped image file is requested by the game and every requested imag
   }
   visit(new URL('../public/assets/',import.meta.url),'assets/');
   assert.deepEqual(shipped.sort(),requested,'the asset directory contains only production images, with no missing or unused files');
+});
+
+test('playing one track warms all graphics and repeated track switches reuse every panorama and picker preview',()=>{
+  for(const idleCallbacks of [false,true]){
+    const g=createGame({idleCallbacks});g.key('ArrowUp');g.advance(1);
+    assert.equal(g.ride.track.id,'desert');assert.ok(g.ride.time>.9&&g.ride.x>180,'background preparation never pauses the ride');
+    assert.equal(new Set(g.imageRequests).size,33,'all terrain, prop, material and effect images preload without visiting other tracks');
+    assert.ok(g.imageObjects.every(image=>image.decodeCalls===1),'images are decoded before their prepared canvases are marked ready');
+    const requests=g.imageRequests.length,patterns=g.patterns.length;
+    for(const index of [7,2,5,0,6,3,1,4,7,0,5,6]){
+      g.selectTrack(index);g.advance(1/60);
+      assert.ok(g.imageDraws.some(d=>d.backdrop===g.ride.track.id),'a warmed track draws its panorama on the very first frame');
+      g.imageDraws.length=0;g.element('choose-track').onclick();
+      assert.equal(g.element('modal').querySelectorAll('[data-track-preview]').length,8);
+      assert.equal(new Set(g.imageDraws.filter(d=>d.terrainPreview).map(d=>d.terrainPreview)).size,8,'all eight picker cards paint from cached canvases during the click');
+      assert.doesNotMatch(g.element('modal').innerHTML,/<img|loading="lazy"/);
+      assert.equal(g.imageRequests.length,requests,'switching tracks and opening the picker start no additional image loads');
+      assert.equal(g.patterns.length,patterns,'track materials are already prepared too');g.action('close');
+    }
+  }
+});
+
+test('pending decodes keep play and the picker responsive, then update previews while the modal stays open',()=>{
+  const g=createGame({decodeState:'pending'});g.key('ArrowUp');g.advance(1);
+  assert.ok(g.ride.time>.9);assert.equal(g.imageObjects.length,33);assert.ok(!g.imageDraws.some(d=>d.backdrop));
+  const requests=g.imageRequests.length;g.element('choose-track').onclick();
+  assert.equal(g.element('overlay').hidden,false);assert.equal(g.element('modal').querySelectorAll('[data-track-preview]').length,8);
+  assert.equal(g.imageRequests.length,requests,'opening the picker reuses the in-flight requests');
+  for(const track of g.engine.TRACKS)assert.equal(g.imageObjects.find(image=>image.src===track.background).fetchPriority,'high','visible center panels take priority');
+  const meadow=g.engine.TRACKS[1];g.resolveDecodes(meadow.background);g.advance(1/60);
+  assert.ok(g.imageDraws.some(d=>d.terrainPreview===meadow.id),'a center panel becomes a preview without waiting for its side panels');
+  for(const panel of g.engine.TRACKS[7].backgroundPanels)g.resolveDecodes(panel);
+  g.selectTrack(7);g.advance(1/60);
+  assert.ok(g.imageDraws.some(d=>d.backdrop==='rift'),'selecting a decoded track promotes its pending composition before the next idle task');
+  g.resolveDecodes();g.advance(1);g.action('close');g.imageDraws.length=0;g.element('choose-track').onclick();
+  assert.equal(new Set(g.imageDraws.filter(d=>d.terrainPreview).map(d=>d.terrainPreview)).size,8);
+  g.action('close');g.selectTrack(7);g.advance(1/60);
+  assert.ok(g.imageDraws.some(d=>d.backdrop==='rift'));assert.equal(g.imageRequests.length,requests);
+});
+
+test('one failed decode does not stop other tracks from warming or block the picker',()=>{
+  const g=createGame({decodeState:'pending'});g.advance(1);
+  g.rejectDecodes(g.engine.TRACKS[3].backgroundPanels[0]);g.resolveDecodes();g.advance(1);
+  for(const index of [7,5,6,3,0]){
+    g.selectTrack(index);g.advance(1/60);
+    assert.equal(g.imageDraws.some(d=>d.backdrop===g.ride.track.id),index!==3,'other terrain panoramas are ready despite the failed Alpine panel');
+    assert.equal(g.ride.lives,3);
+  }
+  g.imageDraws.length=0;g.element('choose-track').onclick();
+  assert.equal(new Set(g.imageDraws.filter(d=>d.terrainPreview).map(d=>d.terrainPreview)).size,8,'a failed side panel does not remove its decoded center preview');
 });
 
 test('the game draws smooth airborne poses between physics steps and keeps that phase through pause',()=>{
@@ -127,8 +181,8 @@ test('Desert Run draws its generated sandstone as one cached repeating material 
   const g=createGame();g.advance(.05);
   const material=g.patterns.find(p=>p.source.width===1024&&p.source.height===1024);
   assert.ok(material);assert.equal(material.repetition,'repeat');assert.ok(g.colors.has(material));
-  const count=g.patterns.length;g.key('ArrowUp');g.advance(1);assert.ok(g.ride.x>180);
-  assert.ok(g.colors.has(material));assert.equal(g.patterns.length,count,'the same material is reused while riding');
+  g.key('ArrowUp');g.advance(1);assert.ok(g.ride.x>180);
+  assert.ok(g.colors.has(material));assert.equal(g.patterns.filter(p=>p.source.width===1024).length,1,'the same material is reused while other tracks warm up');
   for(const imageState of ['pending','failed']){
     const fallback=createGame({imageState});fallback.key('ArrowUp');fallback.advance(.3);
     assert.ok(fallback.ride.x>180);assert.equal(fallback.ride.lives,3);
@@ -244,6 +298,18 @@ test('help and menus work, the first fall recovers without a modal, and drop-in 
   assert.ok(Number(g.element('time-bonus').textContent.replaceAll(',',''))<before);
 });
 
+test('the help menu exposes the GitHub repository link and includes it in keyboard navigation',()=>{
+  const g=createGame();g.element('help').onclick();
+  const modal=g.element('modal'),link=modal.querySelector('a[href]'),button=modal.querySelector('button');
+  assert.match(modal.innerHTML,/GitHub repository:/);assert.ok(link);
+  assert.equal(link.getAttribute('href'),'https://github.com/Datamine/Motocross-2026');
+  assert.equal(link.getAttribute('target'),'_blank');assert.equal(link.getAttribute('rel'),'noopener noreferrer');
+  assert.equal(g.activeElement,button);g.key('Tab');assert.equal(g.activeElement,link);
+  g.key('Tab','keydown',{shiftKey:true});assert.equal(g.activeElement,button);
+  g.key('Escape');assert.equal(g.element('overlay').hidden,true);
+  g.key('ArrowUp');g.advance(.2);assert.ok(g.ride.time>0);
+});
+
 test('the page has no header, footer tagline, scenery labels or checkpoint announcements',()=>{
   const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   assert.doesNotMatch(html,/<header|<footer|OFF THE BEATEN|DESERT IS YOUR PLAYGROUND|ENDLESS|RIDE TIME|checkpoint-note|coordinates/i);
@@ -295,7 +361,7 @@ test('each generated panorama fills the screen during high jumps and appears in 
       assert.ok(draws.some(d=>d.x<=0&&d.y<=0&&d.x+d.w>=width&&d.y+d.h>=height),'panorama covers the viewport at high altitude');
       g.key('Escape');g.element('choose-track').onclick();
       assert.equal((g.element('modal').innerHTML.match(/class="track-art"/g)||[]).length,8);
-      assert.ok(g.element('modal').innerHTML.includes(g.ride.track.background));
+      assert.ok(g.imageDraws.some(d=>d.terrainPreview===g.ride.track.id),'the active terrain card uses its already prepared canvas preview');
     }
   }
 });

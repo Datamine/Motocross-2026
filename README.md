@@ -19,7 +19,7 @@ Click **Ride** to start. Click the terrain name at the top left to choose anothe
 | R | Return to your recovery point, using one life |
 | Esc | Pause or resume |
 
-Touch controls are also available. The bottom-right buttons open Configure and help, toggle sound, and pause the game.
+Touch controls are also available. The bottom-right controls let you configure your rider, open help, or pause the game.
 
 ## Terrains
 

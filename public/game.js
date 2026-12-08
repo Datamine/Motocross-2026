@@ -7,8 +7,8 @@ let trackIndex=0,ride=new Ride(),state='intro',keys={},cameraX=0,cameraY=-26;
 const rideView=new RideView(ride);
 let visualRide=rideView.sample(1);
 const viewCamera=new Camera();
-let particles=[],lastTime=0,accumulator=0,toastTime=0,modalReturn='riding',muted=true;
-let audio,engineOsc,engineGain,modalOpener,modalKind=null;
+let particles=[],lastTime=0,accumulator=0,toastTime=0,modalReturn='riding';
+let modalOpener,modalKind=null;
 let vehiclePreviewDirty=true;
 let appearance={...DEFAULT_APPEARANCE};try{appearance=loadAppearance(localStorage);}catch{}
 for(const vehicle of VEHICLES)prepareRider({...appearance,vehicle:vehicle.id});
@@ -16,45 +16,61 @@ let records={};try{records=JSON.parse(localStorage.getItem('dustline-records-v3'
 const rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const scoreText=n=>String(n).padStart(5,'0');
 const backgroundImages=new Map();
+const backgroundWork=[];let backgroundWorkScheduled=false,trackPreviewsDirty=true;
+function queueBackgroundWork(work){backgroundWork.push(work);scheduleBackgroundWork();}
+function scheduleBackgroundWork(){
+  if(backgroundWorkScheduled||!backgroundWork.length)return;
+  backgroundWorkScheduled=true;
+  const run=()=>{
+    try{backgroundWork.shift()();}
+    finally{backgroundWorkScheduled=false;scheduleBackgroundWork();}
+  };
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:250});
+  else setTimeout(run,24);
+}
+function loadGraphic(image,src,ready,failed=()=>{},priority='low'){
+  image.decoding='async';image.fetchPriority=priority;let settled=false;
+  const finish=()=>{if(settled)return;settled=true;image.onload=image.onerror=null;ready(image);};
+  const fail=()=>{if(settled)return;settled=true;image.onload=image.onerror=null;failed();};
+  image.onload=()=>{if(typeof image.decode==='function')image.decode().then(finish,fail);else finish();};
+  image.onerror=fail;image.src=src;
+}
 const backgroundMistStrength={desert:.38,meadow:.82,park:.90,alpine:.82,volcano:.82,city:.80,rift:.07,space:0};
 const groundTextures=new Map();
 const desertGround={image:null,pattern:null};
-function loadDesertGround(){
-  if(desertGround.image)return;
-  const image=new Image();desertGround.image=image;image.decoding='async';
-  image.onload=()=>{
+function loadDesertGround(priority){
+  if(desertGround.image){if(priority==='high')desertGround.image.fetchPriority=priority;return;}
+  const image=new Image();desertGround.image=image;
+  loadGraphic(image,'assets/desert/sandstone-ground-v1.png',()=>{
     const tile=document.createElement('canvas');tile.width=tile.height=1024;
     tile.getContext('2d').drawImage(image,0,0,1024,1024);
     desertGround.pattern=ctx.createPattern(tile,'repeat');
     if(desertGround.pattern)groundTextures.set('desert',desertGround.pattern);
-  };
-  image.onerror=()=>{desertGround.pattern=null;};
-  image.src='assets/desert/sandstone-ground-v1.png';
+  },()=>{desertGround.pattern=null;},priority);
 }
 const cityAssets=new Map();
 const cityPropHeights={'hvac':82,'water-tank':130,'satellite-dish':124,'solar-array':108};
-function loadCityAssets(){
-  if(cityAssets.size)return;
+function loadCityAssets(priority){
+  if(cityAssets.size){if(priority==='high')for(const entry of cityAssets.values())if(entry.image)entry.image.fetchPriority=priority;return;}
   for(const id of ['facade-brick','facade-glass','roof-material','hvac','water-tank','satellite-dish','solar-array']){
     // Feet anchors account for transparent padding in the generated sprites.
     const foot={'hvac':905/1024,'water-tank':1424/1448,'satellite-dish':988/1024,'solar-array':742/1024}[id]||1;
     const entry={image:new Image(),ready:false,pattern:null,foot};cityAssets.set(id,entry);
-    entry.image.decoding='async';entry.image.onload=()=>{
+    loadGraphic(entry.image,`assets/city/${id}-v1.png`,()=>{
       entry.ready=true;
       if(id.startsWith('facade')||id==='roof-material'){
         const tile=document.createElement('canvas');tile.width=tile.height=id==='roof-material'?256:384;
         tile.getContext('2d').drawImage(entry.image,0,0,tile.width,tile.height);entry.pattern=ctx.createPattern(tile,'repeat');
+        entry.image=null;
       }
-    };
-    entry.image.onerror=()=>{entry.ready=false;};entry.image.src=`assets/city/${id}-v1.png`;
+    },()=>{entry.ready=false;},priority);
   }
 }
 const meteor={image:null,ready:false,start:null,done:false};
-function loadMeteor(){
-  if(meteor.image)return;
-  meteor.image=new Image();meteor.image.decoding='async';
-  meteor.image.onload=()=>{meteor.ready=true;};meteor.image.onerror=()=>{meteor.ready=false;};
-  meteor.image.src='assets/effects/shooting-star-v1.png';
+function loadMeteor(priority){
+  if(meteor.image){if(priority==='high')meteor.image.fetchPriority=priority;return;}
+  meteor.image=new Image();
+  loadGraphic(meteor.image,'assets/effects/shooting-star-v1.png',()=>{meteor.ready=true;},()=>{meteor.ready=false;},priority);
 }
 function composeBackdrop(track,images){
   const height=Math.min(...images.map(image=>image.naturalHeight)),overlap=Math.round(height*.10);
@@ -75,28 +91,47 @@ function composeBackdrop(track,images){
   });
   return canvas;
 }
-function preloadNextBackdrop(track){
-  if(track!==ride.track)return;const next=TRACKS[TRACKS.indexOf(track)+1];if(next)loadBackdrop(next);
+function makeTrackPreview(image){
+  const canvas=document.createElement('canvas');canvas.width=360;canvas.height=120;
+  const ratio=Math.max(canvas.width/image.naturalWidth,canvas.height/image.naturalHeight);
+  canvas.getContext('2d').drawImage(image,(canvas.width-image.naturalWidth*ratio)/2,(canvas.height-image.naturalHeight*ratio)/2,image.naturalWidth*ratio,image.naturalHeight*ratio);
+  return canvas;
 }
-function loadBackdrop(track){
-  if(track.id==='desert')loadDesertGround();
-  if(track.id==='city')loadCityAssets();
-  if(track.id==='space')loadMeteor();
-  if(backgroundImages.has(track.id)){if(backgroundImages.get(track.id).ready)preloadNextBackdrop(track);return;}
-  const entry={images:[],loaded:new Set(),canvas:null,ready:false};backgroundImages.set(track.id,entry);
+function finishBackdrop(track,entry){
+  if(entry.ready||entry.loaded.size!==track.backgroundPanels.length)return;
+  entry.canvas=composeBackdrop(track,entry.images);entry.ready=true;
+  // Keep the prepared panorama and tiny preview, not three extra decoded panels.
+  entry.images=[];
+}
+function loadBackdrop(track,priority='high'){
+  if(track.id==='desert')loadDesertGround(priority);
+  if(track.id==='city')loadCityAssets(priority);
+  if(track.id==='space')loadMeteor(priority);
+  if(backgroundImages.has(track.id)){
+    const entry=backgroundImages.get(track.id);
+    if(priority==='high'){
+      for(const image of entry.images)image.fetchPriority=priority;
+      finishBackdrop(track,entry);
+    }
+    return;
+  }
+  const entry={images:[],loaded:new Set(),canvas:null,preview:null,ready:false};backgroundImages.set(track.id,entry);
   // Create the complete list before starting loads, including synchronous cache hits.
   entry.images=track.backgroundPanels.map(()=>new Image());
   for(const [index,image] of entry.images.entries()){
-    image.decoding='async';image.onload=()=>{
+    loadGraphic(image,track.backgroundPanels[index],()=>{
+      if(index===1){entry.preview=makeTrackPreview(image);entry.preview.dataset.terrainPreview=track.id;trackPreviewsDirty=true;}
       entry.loaded.add(index);
       if(entry.loaded.size===entry.images.length){
-        entry.canvas=composeBackdrop(track,entry.images);entry.ready=true;preloadNextBackdrop(track);
+        if(track===ride.track)finishBackdrop(track,entry);
+        else queueBackgroundWork(()=>finishBackdrop(track,entry));
       }
-    };
-    image.onerror=()=>{entry.ready=false;};image.src=track.backgroundPanels[index];
+    },()=>{entry.ready=false;},priority);
   }
-  const keep=new Set([ride.track.id,TRACKS[trackIndex+1]?.id,track.id]);
-  for(const id of backgroundImages.keys())if(backgroundImages.size>3&&!keep.has(id))backgroundImages.delete(id);
+}
+function preloadAllGraphics(){
+  for(const track of TRACKS)if(track!==ride.track)queueBackgroundWork(()=>loadBackdrop(track,'low'));
+  for(const track of TRACKS)if(['meadow','park','alpine','volcano'].includes(track.id))queueBackgroundWork(()=>groundTexture(track));
 }
 function panorama(now){
   const entry=backgroundImages.get(ride.track.id);if(!entry?.ready)return false;
@@ -753,33 +788,30 @@ function frameRecovery(){particles=[];toastTime=0;$('stunt').classList.remove('v
 function events(){
   for(const event of ride.events.splice(0)){
     if(event.type==='rocket'){
-      soundNote(880,.1);
       for(let i=0;i<10;i++){const a=i*TAU/10;particles.push({x:event.x,y:event.y,vx:Math.cos(a)*65,vy:Math.sin(a)*65,life:.65,size:3,color:'#ffe599'});}
     }
-    if(event.type==='boost')soundNote(180,.22);
-    if(event.type==='roadboost')soundNote(620,.12);
-    if(event.type==='stunt'){toast(event.label,event.points);soundNote(660,.12);}
+    if(event.type==='stunt')toast(event.label,event.points);
     if(event.type==='pending')toast(event.label,event.points,true);
     if(event.type==='portal'){
-      particles=[];updateCamera(0,true);soundNote(event.color==='orange'?740:580,.16);
+      particles=[];updateCamera(0,true);
       for(let i=0;i<16;i++){const a=i*TAU/16;particles.push({x:ride.x,y:ride.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,size:2.5,color:event.color==='orange'?'#ffb966':'#6ddcff'});}
     }
-    if(event.type==='bonk'){visualRide=rideView.reset(ride);particles=[];toastTime=0;$('stunt').classList.remove('visible');releaseControls();soundNote(90,.15);}
-    if(event.type==='crash'){frameRecovery();soundNote(90,.2);}
+    if(event.type==='bonk'){visualRide=rideView.reset(ride);particles=[];toastTime=0;$('stunt').classList.remove('visible');releaseControls();}
+    if(event.type==='crash')frameRecovery();
     if(event.type==='gameover'){
       state='gameover';releaseControls();toastTime=0;$('stunt').classList.remove('visible');
-      soundNote(90,.3);openModal('gameover');
+      openModal('gameover');
     }
     if(event.type==='finish'){
       visualRide=rideView.reset(ride);
       state='finished';releaseControls();const old=records[ride.track.id]||0;records[ride.track.id]=Math.max(old,ride.score);
       try{localStorage.setItem('dustline-records-v3',JSON.stringify(records));}catch{}
-      soundNote(880,.4);openModal('finish');
+      openModal('finish');
     }
   }
 }
 function applyTheme(){document.body.dataset.theme=ride.track.id;document.body.dataset.dark=String(!!ride.track.dark);document.documentElement.style.setProperty('--accent',ride.track.accent);}
-function start(){if(state!=='intro')return;state='riding';$('intro').hidden=true;$('intro').classList.add('dismissed');canvas.focus({preventScroll:true});unlockAudio();}
+function start(){if(state!=='intro')return;state='riding';$('intro').hidden=true;$('intro').classList.add('dismissed');canvas.focus({preventScroll:true});}
 function retry(){
   if(ride.bonkRemaining>0)return;
   if(ride.finished||ride.gameOver){loadTrack(trackIndex,true);return;}
@@ -797,16 +829,33 @@ function loadTrack(index,startNow=false){
   $('intro').hidden=startNow;$('intro').classList.toggle('dismissed',startNow);$('stunt').classList.remove('visible');closeModal(false);applyTheme();updateHUD();canvas.focus({preventScroll:true});
 }
 function trackPreview(t){
-  return `<img class="track-art" src="${t.background}" alt="" loading="lazy" width="360" height="120">`;
+  return `<canvas class="track-art" data-track-preview="${t.id}" width="360" height="120" aria-hidden="true"></canvas>`;
+}
+function drawTrackPreviews(){
+  if(modalKind!=='tracks'||$('overlay').hidden||!trackPreviewsDirty)return;
+  for(const canvas of $('modal').querySelectorAll('[data-track-preview]')){
+    const track=TRACKS.find(t=>t.id===canvas.dataset.trackPreview),paint=canvas.getContext('2d');
+    const preview=backgroundImages.get(track.id)?.preview;
+    if(preview)paint.drawImage(preview,0,0,360,120);
+    else{
+      const sky=paint.createLinearGradient(0,0,0,120);sky.addColorStop(0,track.sky[0]);sky.addColorStop(1,track.sky[1]);
+      paint.fillStyle=sky;paint.fillRect(0,0,360,120);
+    }
+  }
+  trackPreviewsDirty=false;
 }
 function openModal(kind){
   if(!$('overlay').hidden&&kind!=='finish'&&kind!=='gameover')return;
+  if(kind==='tracks')for(const track of TRACKS){
+    loadBackdrop(track,'low');
+    const center=backgroundImages.get(track.id).images[1];if(center)center.fetchPriority='high';
+  }
   modalOpener=document.activeElement;modalReturn=state;modalKind=kind;if(kind==='customize')vehiclePreviewDirty=true;$('modal').classList.toggle('customization',kind==='customize');if(state==='riding')state='paused';keys={};
   const bottomCard=kind==='finish'||kind==='pause';
   $('overlay').classList.toggle('finish-overlay',bottomCard);$('modal').classList.toggle('finish-card',bottomCard);
   let html='';
   if(kind==='customize')html=customizationPanel();
-  if(kind==='help')html=`<span id="modal-title" hidden>How to play</span><div class="help-rows"><div><kbd>↑</kbd><span>Accelerate. Build speed before a gap.</span></div><div><kbd>↓</kbd><span>Brake; slow your rotation in the air.</span></div><div><kbd>←</kbd><kbd>→</kbd><span>Lean back / forward. Hold in the air to flip.</span></div><div><kbd>Space</kbd><span>Fire a collected rocket for a speed boost in Stunt Park.</span></div><div><kbd>R</kbd><span>Retry from your recovery point using one life.</span></div><div><kbd>Esc</kbd><span>Pause.</span></div></div>${ride.track.id==='rift'?'<p>Slow into the first pit to enter the vertical portal loop. Stay level to build speed, then lean back or forward to launch.</p>':''}<p>You have three lives. Each fall costs one. With lives left, the bike drops back in automatically. At zero, your score freezes and you can play again.</p><p>One score: landed stunts + a time bonus. The bonus starts at 5,000 and loses 50 points per second while riding, including respawns. Pausing stops the countdown.</p><p>Flip: 500. Double: 1,300. Wheelie: 150. Airtime and clean landings add more.</p><div class="modal-actions"><button class="primary" data-action="close">RIDE</button></div>`;
+  if(kind==='help')html=`<span id="modal-title" hidden>How to play</span><div class="help-rows"><div><kbd>↑</kbd><span>Accelerate. Build speed before a gap.</span></div><div><kbd>↓</kbd><span>Brake; slow your rotation in the air.</span></div><div><kbd>←</kbd><kbd>→</kbd><span>Lean back / forward. Hold in the air to flip.</span></div><div><kbd>Space</kbd><span>Fire a collected rocket for a speed boost in Stunt Park.</span></div><div><kbd>R</kbd><span>Retry from your recovery point using one life.</span></div><div><kbd>Esc</kbd><span>Pause.</span></div></div>${ride.track.id==='rift'?'<p>Slow into the first pit to enter the vertical portal loop. Stay level to build speed, then lean back or forward to launch.</p>':''}<p>You have three lives. Each fall costs one. With lives left, the bike drops back in automatically. At zero, your score freezes and you can play again.</p><p>One score: landed stunts + a time bonus. The bonus starts at 5,000 and loses 50 points per second while riding, including respawns. Pausing stops the countdown.</p><p>Flip: 500. Double: 1,300. Wheelie: 150. Airtime and clean landings add more.</p><p class="repository-link">GitHub repository: <a href="https://github.com/Datamine/Motocross-2026" target="_blank" rel="noopener noreferrer">https://github.com/Datamine/Motocross-2026</a></p><div class="modal-actions"><button class="primary" data-action="close">RIDE</button></div>`;
   if(kind==='pause')html=`<h2 id="modal-title">PAUSED.</h2><div class="modal-actions"><button class="primary" data-action="close">KEEP RIDING</button><button class="secondary" data-action="tracks">Choose terrain</button><button class="secondary" data-action="customize">Customize</button><button class="secondary" data-action="new">Start over</button></div>`;
   if(kind==='gameover')html=`<h2 id="modal-title">GAME OVER</h2><div class="finish-total"><span class="finish-total-label">Total Points</span>${ride.score.toLocaleString()}</div><div class="modal-actions"><button class="primary" data-action="new">PLAY AGAIN</button></div>`;
   if(kind==='finish'){
@@ -814,7 +863,8 @@ function openModal(kind){
     html=`<h2 id="modal-title">${ride.track.name.toUpperCase()} COMPLETE.</h2><div class="finish-total">${ride.score.toLocaleString()}</div><div class="finish-breakdown"><span>Stunts <strong>${ride.stuntScore.toLocaleString()}</strong></span><span>Time bonus <strong>${ride.timeBonus.toLocaleString()}</strong></span></div><div class="modal-actions"><button class="primary" data-action="${next?'next':'tracks'}">${next?'NEXT TRACK':'CHOOSE TERRAIN'}</button><button class="secondary" data-action="new">Ride again</button></div>`;
   }
   if(kind==='tracks')html=`<h2 id="modal-title">CHOOSE YOUR TERRAIN.</h2><div class="track-grid">${TRACKS.map((t,i)=>`<button class="track-card ${i===trackIndex?'active':''}" data-track="${i}" style="--accent:${t.accent}">${trackPreview(t)}<strong>${t.name}</strong>${records[t.id]?`<span class="record">Best ${records[t.id].toLocaleString()}</span>`:''}</button>`).join('')}</div><div class="modal-actions"><button class="secondary" data-action="close">Back to the ride</button></div>`;
-  $('modal').innerHTML=html;$('overlay').hidden=false;$('modal').querySelector('button')?.focus({preventScroll:true});drawCustomizationPreview(0);
+  $('modal').innerHTML=html;$('overlay').hidden=false;if(kind==='tracks')trackPreviewsDirty=true;
+  $('modal').querySelector('button')?.focus({preventScroll:true});drawTrackPreviews();drawCustomizationPreview(0);
 }
 function closeModal(resume=true){if(resume&&state==='gameover')return;$('overlay').hidden=true;modalKind=null;$('modal').classList.remove('customization');$('overlay').classList.remove('finish-overlay');$('modal').classList.remove('finish-card');if(resume&&state==='paused')state=modalReturn==='intro'?'intro':'riding';if(resume)modalOpener?.focus({preventScroll:true});}
 function showTracks(){if(!$('overlay').hidden)closeModal();openModal('tracks');}
@@ -836,13 +886,13 @@ $('modal').addEventListener('input',e=>{
   appearance=normalizeAppearance({...appearance,[key]:e.target.value});saveLook();vehiclePreviewDirty=true;
 });
 $('start').onclick=start;
-function fireRocket(){if(state==='riding'&&$('overlay').hidden&&ride.fireRocket()){unlockAudio();events();updateHUD();}}
+function fireRocket(){if(state==='riding'&&$('overlay').hidden&&ride.fireRocket()){events();updateHUD();}}
 $('rocket-boost').onclick=fireRocket;
 $('pause').onclick=()=>{if(!$('overlay').hidden)closeModal();else if(state==='riding'||state==='intro')openModal('pause');};
 $('customize').onclick=()=>openModal('customize');$('help').onclick=()=>openModal('help');$('choose-track').onclick=showTracks;
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==='Tab'&&!$('overlay').hidden){const buttons=[...$('modal').querySelectorAll('button,input,select,[tabindex="0"]')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}return;}
+  if(e.key==='Tab'&&!$('overlay').hidden){const buttons=[...$('modal').querySelectorAll('button,a[href],input,select,[tabindex="0"]')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}return;}
   if(e.key.startsWith('Arrow')){if(!$('overlay').hidden)return;e.preventDefault();if(e.key==='ArrowUp'&&state==='intro')start();keys[e.key]=true;}
   if((e.code==='Space'||e.key===' ')&&$('overlay').hidden&&state==='riding'){e.preventDefault();if(!e.repeat)fireRocket();}
   if(e.key.toLowerCase()==='r'&&$('overlay').hidden){e.preventDefault();if(!e.repeat)retry();}
@@ -853,12 +903,9 @@ function releaseControls(){keys={};for(const b of document.querySelectorAll('[da
 window.addEventListener('blur',()=>{releaseControls();if(state==='riding')openModal('pause');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseControls();if(state==='riding')openModal('pause');}});
 for(const button of document.querySelectorAll('[data-key]')){
-  button.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('overlay').hidden)return;if(state==='intro')start();keys[button.dataset.key]=true;button.classList.add('held');button.setPointerCapture(e.pointerId);unlockAudio();});
+  button.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('overlay').hidden)return;if(state==='intro')start();keys[button.dataset.key]=true;button.classList.add('held');button.setPointerCapture(e.pointerId);});
   const release=()=>{delete keys[button.dataset.key];button.classList.remove('held');};button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
 }
-function unlockAudio(){if(muted)return;try{if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();engineOsc=audio.createOscillator();engineGain=audio.createGain();const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=500;engineOsc.type='sawtooth';engineOsc.connect(filter);filter.connect(engineGain);engineGain.connect(audio.destination);engineGain.gain.value=0;engineOsc.start();}if(audio.state==='suspended')audio.resume();}catch{muted=true;}}
-function soundNote(frequency,duration){if(muted||!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=frequency;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}
-$('sound').onclick=()=>{muted=!muted;unlockAudio();$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound');$('sound').title=muted?'Enable sound':'Mute sound';$('sound').innerHTML=muted?'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4ZM16 9l5 6m0-6-5 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4ZM16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></svg>';};
 function frame(ms){
   const now=ms/1000,dt=Math.min(now-lastTime||0,1/20);lastTime=now;
   if(state==='riding'){
@@ -872,8 +919,8 @@ function frame(ms){
     }
   }
   if(toastTime>0&&(state==='riding'||state==='finished')){toastTime-=dt;if(toastTime<=0)$('stunt').classList.remove('visible');}
-  if(engineGain){engineGain.gain.setTargetAtTime(!muted&&state==='riding'&&ride.bonkRemaining===0&&ride.dropRemaining===0?.025:0,audio.currentTime,.08);engineOsc.frequency.setTargetAtTime(45+Math.abs(ride.vx)*.2+(keys.ArrowUp?25:0),audio.currentTime,.08);}
-  render(now,dt);drawCustomizationPreview(now);updateHUD();requestAnimationFrame(frame);
+  render(now,dt);drawTrackPreviews();drawCustomizationPreview(now);updateHUD();requestAnimationFrame(frame);
 }
 loadBackdrop(ride.track);resize();applyTheme();updateHUD();$('start').focus({preventScroll:true});requestAnimationFrame(frame);
+queueBackgroundWork(preloadAllGraphics);
 })();
