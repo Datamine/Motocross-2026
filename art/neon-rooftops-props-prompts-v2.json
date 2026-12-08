@@ -1,19 +1,19 @@
 {
   "generator": "OpenAI built-in image_gen",
   "purpose": "Sparse varied Neon Rooftops equipment",
-  "reference": "dist/assets/backgrounds/city-center-hd.png",
+  "reference": "public/assets/backgrounds/city-center-hd.png",
   "prompts": [
     {
       "id": "satellite-dish",
       "transparent": true,
       "prompt": "Use case: stylized-concept. Asset type: one transparent rooftop prop sprite for a polished 2D side-scrolling motocross game. Input image is a STYLE AND LIGHTING reference only: match its painterly cinematic purple-blue rainy night and subtle cyan and warm amber reflections. The sprite itself should be restrained dark slate metal, legible and realistically constructed, not a glowing neon ornament. Precise SIDE ELEVATION for a side-scroller, almost orthographic with only slight top/right-face depth. Landscape 3:2 framing, complete object and all mounting feet visible, 5% transparent padding. Solid object with clean antialiased contours, on genuinely clear transparent alpha including every gap in its frame. No ground plane, roof, building, floor, background, shadow cast onto a floor, scene, text, logo, letters, sign, watermark, diffuse glow, colored halo or vignette. High native resolution and crafted material detail. Primary request: one believable rooftop satellite communications dish, a broad shallow oval light slate-gray parabolic reflector tilted toward the upper right, a small feed horn on a slender metal arm, a short articulated support mast on a sturdy four-foot cross-braced mounting frame. Clean recognisable dish silhouette. Matte brushed aluminum and dark galvanized steel, subtle rain weathering, faint violet-blue reflected light. A single equipment assembly, not an array of dishes.",
-      "output": "dist/assets/city/satellite-dish-v1.png"
+      "output": "public/assets/city/satellite-dish-v1.png"
     },
     {
       "id": "solar-array",
       "transparent": true,
       "prompt": "Use case: stylized-concept. Asset type: one transparent rooftop prop sprite for a polished 2D side-scrolling motocross game. Input image is a STYLE AND LIGHTING reference only: match its painterly cinematic purple-blue rainy night and subtle cyan and warm amber reflections. The sprite itself should be restrained dark slate metal, legible and realistically constructed, not a glowing neon ornament. Precise SIDE ELEVATION for a side-scroller, almost orthographic with only slight top/right-face depth. Landscape 3:2 framing, complete object and all mounting feet visible, 5% transparent padding. Solid object with clean antialiased contours, on genuinely clear transparent alpha including every gap in its frame. No ground plane, roof, building, floor, background, shadow cast onto a floor, scene, text, logo, letters, sign, watermark, diffuse glow, colored halo or vignette. High native resolution and crafted material detail. Primary request: one low, wide rooftop solar-panel assembly with four adjoining dark navy-blue photovoltaic panels on a shallow tilted rectangular aluminum rack. Visible rectangular cell grid, slim silver frames, dark steel cross braces and four short mounting feet. Predominantly side elevation with a modest top surface visible so its cell grid reads clearly. Panels tilted gently upward toward the right. Polished but dark and restrained, subtle blue-violet sky reflections, no emissive glow. One integrated low rack, not multiple freestanding props.",
-      "output": "dist/assets/city/solar-array-v1.png"
+      "output": "public/assets/city/solar-array-v1.png"
     }
   ]
 }

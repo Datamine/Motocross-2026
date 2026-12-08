@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import '../dist/rider-sprites.js';
-import '../dist/rider.js';
+import {createHash} from 'node:crypto';
+import '../public/rider-sprites.js';
+import '../public/rider.js';
 const {palettePixel,bodyLayout,growPoint}=globalThis.DustlineSprites;
 const look={helmet:'#e8e2c6',top:'#e3b44d',pants:'#3c5148',bike:'#d9593c'};
 
@@ -26,8 +27,8 @@ function renderer({failed=false,pending=false,kind='dirtbike'}={}){
       drawImage(){},getImageData(){return {data};},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(pixels){paintWrites.push(pixels.data);}
     };}};}},
   });
-  vm.runInContext(fs.readFileSync(new URL('../dist/rider-sprites.js',import.meta.url),'utf8'),context);
-  vm.runInContext(fs.readFileSync(new URL('../dist/rider.js',import.meta.url),'utf8'),context);
+  vm.runInContext(fs.readFileSync(new URL('../public/rider-sprites.js',import.meta.url),'utf8'),context);
+  vm.runInContext(fs.readFileSync(new URL('../public/rider.js',import.meta.url),'utf8'),context);
   const ctx=new Proxy({}, {get:(o,key)=>o[key]??((...args)=>{for(const a of args)if(typeof a==='number')assert.ok(Number.isFinite(a));operations.push([key,args]);}),set(o,key,value){o[key]=value;if(key==='fillStyle'||key==='strokeStyle')styles.push([key,value]);return true;}});
   return {draw:context.DustlineSprites.draw,prepare:context.DustlineRider.prepareRider,publicDraw:context.DustlineRider.drawRider,load:()=>pendingImages.splice(0).forEach(image=>image.onload()),ctx,operations,styles,paintWrites,images,geometry};
 }
@@ -108,16 +109,18 @@ test('illustrated renderer falls back cleanly when an asset cannot load',()=>{
   assert.equal(g.paintWrites.length,0);assert.equal(g.operations.length,0);
 });
 
-test('all four generated rider sprites are bundled with alpha, embedded sources and saved prompts',()=>{
+test('all four original rider PNGs are preserved losslessly in the embedded sources without duplicate files',()=>{
   const spec=JSON.parse(fs.readFileSync(new URL('../art/rider-sprites-prompts-v2.json',import.meta.url),'utf8'));
   assert.equal(spec.generator,'OpenAI built-in image_gen');assert.equal(spec.prompts.length,4);
-  const embedded=fs.readFileSync(new URL('../dist/rider-art.js',import.meta.url),'utf8'),context=vm.createContext({});
+  const embedded=fs.readFileSync(new URL('../public/rider-art.js',import.meta.url),'utf8'),context=vm.createContext({});
   vm.runInContext(embedded,context);
-  for(const {id,output} of spec.prompts){
-    const bytes=fs.readFileSync(new URL(`../${output}`,import.meta.url));
+  for(const {id,output,sourceSha256} of spec.prompts){
+    const entry=context.DustlineRiderArt[id];assert.ok(entry.front[0]>entry.rear[0]);
+    assert.equal(entry.asset,output.replace(/^public\//,''),'metadata retains the original generated filename');
+    const bytes=Buffer.from(entry.src.split(',')[1],'base64');
     assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(bytes[25],6);
     assert.ok(bytes.readUInt32BE(16)>=1500);assert.ok(bytes.readUInt32BE(20)>=1000);
-    const entry=context.DustlineRiderArt[id];assert.ok(entry.front[0]>entry.rear[0]);
-    assert.deepEqual(Buffer.from(entry.src.split(',')[1],'base64'),bytes,'embedded art matches the original PNG exactly');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),sourceSha256,'embedded art matches the original source bytes exactly');
+    assert.equal(fs.existsSync(new URL(`../${output}`,import.meta.url)),false,'runtime never needs a second PNG copy');
   }
 });

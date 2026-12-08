@@ -1,37 +1,37 @@
 {
   "generator": "OpenAI built-in image_gen",
   "purpose": "Neon Rooftops facade materials and rooftop equipment",
-  "reference": "dist/assets/backgrounds/city-center-hd.png",
+  "reference": "public/assets/backgrounds/city-center-hd.png",
   "prompts": [
     {
       "id": "facade-brick",
       "transparent": false,
       "prompt": "Use case: stylized-concept. Asset for a premium two-dimensional side-scrolling motorcycle game, Neon Rooftops. The input image is STYLE AND LIGHTING REFERENCE ONLY: a beautiful futuristic city in a rainy violet-blue night with restrained cyan, magenta and warm amber illumination. Create a new production asset, not a copy or crop of the reference scene. Match its richly textured painterly cinematic rendering and polished materials. No text, logos, signage, labels, letters, numbers, riders, motorcycles, or UI. Highest native resolution and fine detail. Asset type: a seamless SQUARE facade texture, full-frame edge-to-edge, precisely ORTHOGRAPHIC STRAIGHT-ON front elevation. A believable dark charcoal masonry and concrete urban building exterior with a regular architectural grid of recessed rectangular windows, about six columns and eight stories. A tasteful mix of dim dark windows, softly lit amber apartments, and a few muted purple-blue reflections. Concrete window surrounds, narrow brick piers, rain streaks, subtle ledges and fine weathering. Uniform frontal geometry with no perspective, no roofline, no sky, no ground, no corner of a building, no city scene and no dramatic scene-wide glow. It must repeat horizontally and vertically cleanly as a game building-wall material. Material remains darker than the game's bright distant skyline so foreground rooftops are clear.",
-      "output": "dist/assets/city/facade-brick-v1.png"
+      "output": "public/assets/city/facade-brick-v1.png"
     },
     {
       "id": "facade-glass",
       "transparent": false,
       "prompt": "Use case: stylized-concept. Asset for a premium two-dimensional side-scrolling motorcycle game, Neon Rooftops. The input image is STYLE AND LIGHTING REFERENCE ONLY: a beautiful futuristic city in a rainy violet-blue night with restrained cyan, magenta and warm amber illumination. Create a new production asset, not a copy or crop of the reference scene. Match its richly textured painterly cinematic rendering and polished materials. No text, logos, signage, labels, letters, numbers, riders, motorcycles, or UI. Highest native resolution and fine detail. Asset type: a seamless SQUARE glass-and-metal skyscraper facade texture, full-frame edge-to-edge, precisely ORTHOGRAPHIC STRAIGHT-ON front elevation. Regular rectangular window bays about six columns and eight stories; dark steel mullions, muted violet-blue reflective glass, a few warm softly lit offices, believable floor divisions and brushed metal panels. Fine rain streaks, subtle reflections within individual windows, and physically convincing material detail. Dark and restrained, not a luminous billboard. Uniform frontal geometry, no perspective, no roofline, no sky, no ground, no corner, no distant buildings, no trees. Repeat horizontally and vertically cleanly as a wall material.",
-      "output": "dist/assets/city/facade-glass-v1.png"
+      "output": "public/assets/city/facade-glass-v1.png"
     },
     {
       "id": "roof-material",
       "transparent": false,
       "prompt": "Use case: stylized-concept. Asset for a premium two-dimensional side-scrolling motorcycle game, Neon Rooftops. The input image is STYLE AND LIGHTING REFERENCE ONLY: a beautiful futuristic city in a rainy violet-blue night with restrained cyan, magenta and warm amber illumination. Create a new production asset, not a copy or crop of the reference scene. Match its richly textured painterly cinematic rendering and polished materials. No text, logos, signage, labels, letters, numbers, riders, motorcycles, or UI. Highest native resolution and fine detail. Asset type: a seamless SQUARE material texture for a flat urban rooftop, full-frame edge-to-edge, orthographic top-down material sample. Realistic rain-darkened charcoal bitumen roofing membrane with fine aggregate gravel, subtle tar seams, shallow water sheen and restrained cool blue-violet reflected light. Small-scale texture detail, gentle tonal variation, no large focal objects. No building, facade, windows, HVAC, water tank, skyline, horizon or perspective scene. It must tile naturally in both directions and remain legible when used on a narrow rooftop surface in a side-scrolling game.",
-      "output": "dist/assets/city/roof-material-v1.png"
+      "output": "public/assets/city/roof-material-v1.png"
     },
     {
       "id": "hvac",
       "transparent": true,
       "prompt": "Use case: stylized-concept. Asset for a premium two-dimensional side-scrolling motorcycle game, Neon Rooftops. The input image is STYLE AND LIGHTING REFERENCE ONLY: a beautiful futuristic city in a rainy violet-blue night with restrained cyan, magenta and warm amber illumination. Create a new production asset, not a copy or crop of the reference scene. Match its richly textured painterly cinematic rendering and polished materials. No text, logos, signage, labels, letters, numbers, riders, motorcycles, or UI. Highest native resolution and fine detail. Asset type: one isolated ROOFTOP HVAC UNIT sprite on a genuinely transparent alpha background, landscape 3:2 composition, tight framing with about 8% transparent padding. A believable industrial air-conditioning assembly with two compact adjoining galvanized metal boxes, a visible fan grille on the front side, broad ventilation louvers, a short curved duct and small mounting feet. Show a predominantly SIDE ELEVATION for a 2D side-scroller, almost orthographic, with only slight depth on the top and right face. Matte slate-gray metal with restrained cyan and violet reflected light and subtle weathering. Clear detailed silhouette that reads at 100 pixels wide. No roof or ground plane, no skyline, no floor, no extra equipment, no people, no opaque shadow or background. Keep the full object and its feet visible. No neon outline.",
-      "output": "dist/assets/city/hvac-v1.png"
+      "output": "public/assets/city/hvac-v1.png"
     },
     {
       "id": "water-tank",
       "transparent": true,
       "prompt": "Use case: stylized-concept. Asset for a premium two-dimensional side-scrolling motorcycle game, Neon Rooftops. The input image is STYLE AND LIGHTING REFERENCE ONLY: a beautiful futuristic city in a rainy violet-blue night with restrained cyan, magenta and warm amber illumination. Create a new production asset, not a copy or crop of the reference scene. Match its richly textured painterly cinematic rendering and polished materials. No text, logos, signage, labels, letters, numbers, riders, motorcycles, or UI. Highest native resolution and fine detail. Asset type: one isolated CLASSIC ROOFTOP WATER TANK sprite on a genuinely transparent alpha background, portrait 3:4 composition, tight framing with about 8% transparent padding. A beautifully detailed cylindrical weathered cedar water tank with dark metal hoops, a small conical metal cap, and four sturdy dark steel legs with cross braces. Predominantly SIDE ELEVATION for a 2D side-scroller, almost orthographic, a little depth visible on the rounded tank. Night lighting with subtle warm amber edges and cool violet-blue reflection. Crisp readable silhouette, crafted material detail and believable construction. Entire tank, cap and all feet fit in the frame. No roof, ground, skyline, building, text, opaque backdrop or opaque ground shadow. No neon outline.",
-      "output": "dist/assets/city/water-tank-v1.png"
+      "output": "public/assets/city/water-tank-v1.png"
     }
   ]
 }

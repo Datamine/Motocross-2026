@@ -1,18 +1,10 @@
-# Motocross Worldwide
+# Motocross 2026
 
 A browser motocross game with eight terrains, big jumps, and flips. Reach the finish flag, land your stunts, and keep as many points as you can.
 
 ## Play
 
-Open [dist/index.html](dist/index.html) in your browser. Everything runs locally; no account or API key is needed.
-
-Or start a local server from this folder:
-
-```sh
-npm run dev
-```
-
-Then visit [localhost:5173](http://localhost:5173). This command requires Node.js/npm and Python 3; opening the HTML file directly does not.
+Open [public/index.html](public/index.html) in your browser. Everything runs locally; no account or API key is needed.
 
 Click **Ride** to start. Click the terrain name at the top left to choose another track.
 

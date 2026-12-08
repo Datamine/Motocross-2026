@@ -6,7 +6,7 @@ import fs from 'node:fs';
 // Exercise the actual UI and animation loop without a browser dependency.
 // Drawing is checked for invalid numeric arguments; visual QA needs a browser.
 function createGame({width=1280,height=720,imageState='loaded',initialStorage={},capturePaths=false,refreshRate=60}={}){
-  const listeners={},elements=new Map(),timers=[],saved={...initialStorage},imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,currentPath=[];
+  const listeners={},elements=new Map(),timers=[],saved={...initialStorage},imageRequests=[],imageDraws=[],colors=new Set(),strokes=[],fills=[],patterns=[],paintOrder=[],spriteDraws=[],spritePoses=[];let active,frame,now=0,observedRide,currentPath=[];
   const drawing=new Proxy({
     createLinearGradient:()=>({addColorStop(){}}),
     createPattern(source,repetition){const pattern={source,repetition};patterns.push(pattern);return pattern;},
@@ -51,14 +51,14 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     }
     elements.set(id,el);return el;
   }
-  const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+  const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   for(const [,id] of html.matchAll(/id="([^"]+)"/g))element(id);
   const sandbox={console,Math,devicePixelRatio:1,
     // UI tests check which sprite and paint are requested; pixel processing
-    // and delayed decoding are exercised by rider-sprites.test.js.
-    DustlineSprites:{prepare:()=>true,draw(ctx,ride,look){spriteDraws.push({...look});spritePoses.push({x:ride.x,y:ride.y,angle:ride.angle,wheelSpin:ride.wheelSpin});ctx.drawImage({src:`assets/rider/${look.vehicle}-ridden-v2.png`},ride.x-55,ride.y-95,110,115);return true;}},
+    // and delayed decoding are exercised by rider-sprites.test.mjs.
+    DustlineSprites:{prepare:()=>true,draw(ctx,ride,look){spriteDraws.push({...look});spritePoses.push({x:ride.x,y:ride.y,angle:ride.angle,wheelSpin:ride.wheelSpin});ctx.drawImage({src:`embedded-rider:${look.vehicle}`},ride.x-55,ride.y-95,110,115);return true;}},
     Image:class{
-      set src(value){this._src=value;this.naturalWidth=imageState==='loaded'?1254:0;this.naturalHeight=imageState==='loaded'?1254:0;if(imageState==='loaded')this.onload?.();else if(imageState==='failed')this.onerror?.();}
+      set src(value){this._src=value;imageRequests.push(value);this.naturalWidth=imageState==='loaded'?1254:0;this.naturalHeight=imageState==='loaded'?1254:0;if(imageState==='loaded')this.onload?.();else if(imageState==='failed')this.onerror?.();}
       get src(){return this._src;}
     },
     document:{body:element('body'),documentElement:element('root'),getElementById:id=>elements.get(id)||null,createElement:()=>element(`created-${elements.size}`),get activeElement(){return active;},querySelectorAll:()=>[],addEventListener(type,fn){listeners[`document:${type}`]=fn;}},
@@ -69,11 +69,11 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     setTimeout:(fn,delay)=>timers.push({fn,at:now+delay})
   };
   const context=vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8'),context,{filename:'engine.js'});
+  vm.runInContext(fs.readFileSync(new URL('../public/engine.js',import.meta.url),'utf8'),context,{filename:'engine.js'});
   const OriginalRide=context.DustlineEngine.Ride;
   context.DustlineEngine.Ride=class extends OriginalRide{constructor(...args){super(...args);observedRide=this;}};
-  vm.runInContext(fs.readFileSync(new URL('../dist/rider.js',import.meta.url),'utf8'),context,{filename:'rider.js'});
-  vm.runInContext(fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8'),context,{filename:'game.js'});
+  vm.runInContext(fs.readFileSync(new URL('../public/rider.js',import.meta.url),'utf8'),context,{filename:'rider.js'});
+  vm.runInContext(fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8'),context,{filename:'game.js'});
   const key=(key,type='keydown',options={})=>listeners[type]({key,preventDefault(){},repeat:false,...options});
   function advance(seconds,balance=false){for(let i=0;i<Math.ceil(seconds*refreshRate);i++){
     if(balance&&observedRide?.finished)break;
@@ -93,8 +93,22 @@ function createGame({width=1280,height=720,imageState='loaded',initialStorage={}
     observedRide.angle=Math.PI;observedRide.groundGrace=0;observedRide.contacts=0;
     advance(.05);
   }
-  return {element,key,advance,action,selectTrack,fall,saved,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get ride(){return observedRide;}};
+  return {element,key,advance,action,selectTrack,fall,saved,imageRequests,imageDraws,colors,strokes,fills,patterns,paintOrder,spriteDraws,spritePoses,selectVehicle,setColor,engine:context.DustlineEngine,get ride(){return observedRide;}};
 }
+
+test('every shipped image file is requested by the game and every requested image file exists',()=>{
+  const g=createGame();
+  for(let i=0;i<g.engine.TRACKS.length;i++){g.selectTrack(i);g.advance(.02);}
+  const requested=[...new Set(g.imageRequests.filter(src=>src.startsWith('assets/')))].sort(),shipped=[];
+  function visit(directory,prefix){
+    for(const entry of fs.readdirSync(directory,{withFileTypes:true})){
+      if(entry.isDirectory())visit(new URL(`${entry.name}/`,directory),`${prefix}${entry.name}/`);
+      else shipped.push(`${prefix}${entry.name}`);
+    }
+  }
+  visit(new URL('../public/assets/',import.meta.url),'assets/');
+  assert.deepEqual(shipped.sort(),requested,'the asset directory contains only production images, with no missing or unused files');
+});
 
 test('the game draws smooth airborne poses between physics steps and keeps that phase through pause',()=>{
   const g=createGame({refreshRate:144});g.selectTrack(0);
@@ -231,12 +245,12 @@ test('help and menus work, the first fall recovers without a modal, and drop-in 
 });
 
 test('the page has no header, footer tagline, scenery labels or checkpoint announcements',()=>{
-  const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+  const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   assert.doesNotMatch(html,/<header|<footer|OFF THE BEATEN|DESERT IS YOUR PLAYGROUND|ENDLESS|RIDE TIME|checkpoint-note|coordinates/i);
   assert.match(html,/id="time-bonus"/);
-  const code=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+  const code=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
   assert.doesNotMatch(code,/DUST YOURSELF OFF|CHECKPOINT REACHED|function sign\(|checkpointFlag|AIR TIME/);
-  assert.match(fs.readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8'),/AIRTIME/);
+  assert.match(fs.readFileSync(new URL('../public/engine.js',import.meta.url),'utf8'),/AIRTIME/);
 });
 
 test('lives count down to a final-score screen and Play Again starts a fresh three-life run',()=>{

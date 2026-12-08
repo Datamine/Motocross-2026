@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../dist/rider.js';
+import '../public/rider.js';
 const {VEHICLES,DEFAULT_APPEARANCE,normalizeAppearance,loadAppearance,saveAppearance,drawRider}=globalThis.DustlineRider;
 
 test('appearance settings validate stored colors and ride styles',()=>{

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../dist/engine.js';
+import '../public/engine.js';
 const {Ride,RideView,Camera,TRACKS}=globalThis.DustlineEngine,step=1/120;
 
 test('render poses interpolate position, flips and wheel rotation without changing simulation state',()=>{

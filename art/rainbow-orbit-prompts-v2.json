@@ -7,32 +7,32 @@
       "id": "left",
       "prompt": "Use case: stylized-concept. Asset type: premium high-detail bitmap background panel for Rainbow Orbit, a 2D side-scrolling motorcycle game. Highest native square resolution, crisp fine detail. A cinematic, believable deep-space painting, subtle photographic astronomy textures with restrained painterly polish. Keep at least 80% of the canvas near-black negative space. Rich detail is confined to small celestial objects and very faint wisps. Fine natural stars with tiny soft optical glints, never pixel-art dots, vector symbols, confetti, or repeated stamped crosses. Palette: black, charcoal, very faint deep blue, understated silver light. No rainbow, track, landscape, horizon, text, logo, frame, rider, motorcycle, or UI. Keep the leftmost and rightmost 12% of each panel almost pure black with no prominent objects, to blend into neighboring panels. The lower third is especially quiet, mostly empty black. Input image 1 is the edit target: an empty black star-field panel. Input image 2 is a style/lighting reference: the beautiful blue-black ringed planet. Enrich only the empty panel in that same high-quality cinematic style. Add one small, exquisitely textured silver-blue cratered moon around 63% canvas width and 30% canvas height, diameter about 15% of canvas width, mostly in shadow with a delicate illuminated crescent and detailed crater relief. Add a barely visible deep-indigo cloud of interstellar dust behind the moon and a modest natural star field with depth. The moon must look like a detailed celestial body, not a flat circle or a graphic icon. No ringed planet on this left panel.",
       "references": [
-        "dist/assets/backgrounds/space-left-hd.png",
-        "dist/assets/backgrounds/space-center-hd.png"
+        "public/assets/backgrounds/space-left-hd.png",
+        "public/assets/backgrounds/space-center-hd.png"
       ],
-      "output": "dist/assets/backgrounds/space-v2-left-hd.png"
+      "output": "public/assets/backgrounds/space-v2-left-hd.png"
     },
     {
       "id": "center",
       "prompt": "Use case: stylized-concept. Asset type: premium high-detail bitmap background panel for Rainbow Orbit, a 2D side-scrolling motorcycle game. Highest native square resolution, crisp fine detail. A cinematic, believable deep-space painting, subtle photographic astronomy textures with restrained painterly polish. Keep at least 80% of the canvas near-black negative space. Rich detail is confined to small celestial objects and very faint wisps. Fine natural stars with tiny soft optical glints, never pixel-art dots, vector symbols, confetti, or repeated stamped crosses. Palette: black, charcoal, very faint deep blue, understated silver light. No rainbow, track, landscape, horizon, text, logo, frame, rider, motorcycle, or UI. Keep the leftmost and rightmost 12% of each panel almost pure black with no prominent objects, to blend into neighboring panels. The lower third is especially quiet, mostly empty black. Input image 1 is the edit target. Preserve its superb blue-black Saturn-like gas giant and the physically convincing, finely striated rings: same atmosphere texture, dim side lighting, realistic curvature, quiet mood, and dark palette. Reposition the planet slightly left and reduce it enough that the full globe fits within the square, centered around 61% canvas width and 43% canvas height, globe diameter about 38% of canvas width, with most of its surface remaining in shadow. Rings extend about 70% of canvas width, fully inside the panel. Add a refined, modest star field and very faint blue-violet interstellar dust in the upper left. Keep all celestial detail carefully rendered rather than primitive circles. Do not brighten the whole backdrop or turn it into a colorful nebula poster. Do not add a moon or change the planet to a different design.",
       "references": [
-        "dist/assets/backgrounds/space-center-hd.png"
+        "public/assets/backgrounds/space-center-hd.png"
       ],
-      "output": "dist/assets/backgrounds/space-v2-center-hd.png"
+      "output": "public/assets/backgrounds/space-v2-center-hd.png"
     },
     {
       "id": "right",
       "prompt": "Use case: stylized-concept. Asset type: premium high-detail bitmap background panel for Rainbow Orbit, a 2D side-scrolling motorcycle game. Highest native square resolution, crisp fine detail. A cinematic, believable deep-space painting, subtle photographic astronomy textures with restrained painterly polish. Keep at least 80% of the canvas near-black negative space. Rich detail is confined to small celestial objects and very faint wisps. Fine natural stars with tiny soft optical glints, never pixel-art dots, vector symbols, confetti, or repeated stamped crosses. Palette: black, charcoal, very faint deep blue, understated silver light. No rainbow, track, landscape, horizon, text, logo, frame, rider, motorcycle, or UI. Keep the leftmost and rightmost 12% of each panel almost pure black with no prominent objects, to blend into neighboring panels. The lower third is especially quiet, mostly empty black. Input image 1 is the edit target: an empty black star-field panel. Input image 2 is a style/lighting reference: the beautiful blue-black ringed planet. Enrich the empty panel in that same detailed cinematic style. Add one small distant rocky world around 43% canvas width and 35% canvas height, diameter about 20% of canvas width, very dark bronze-gray volcanic surface with intricate crater relief, thin silver atmospheric rim, delicate amber reflected light along its sunward edge. Mostly shadow. A very faint cool-indigo thread of nebular dust passes behind it; scattered detailed distant stars add depth. The object must look like a real rendered world, never an outlined circle or vector icon. No ringed planet on the right panel.",
       "references": [
-        "dist/assets/backgrounds/space-right-hd.png",
-        "dist/assets/backgrounds/space-center-hd.png"
+        "public/assets/backgrounds/space-right-hd.png",
+        "public/assets/backgrounds/space-center-hd.png"
       ],
-      "output": "dist/assets/backgrounds/space-v2-right-hd.png"
+      "output": "public/assets/backgrounds/space-v2-right-hd.png"
     },
     {
       "id": "meteor",
       "prompt": "Use case: stylized-concept. Asset type: transparent bitmap VFX sprite of one beautiful shooting star for a cinematic space game. Transparent background with actual alpha, no black rectangle. Landscape 3:1 composition, entire isolated effect fits comfortably within the frame. A tiny intensely luminous white-blue meteor head near 82% canvas width, 50% height, traveling to the RIGHT. Its long narrow tapered silver-blue trail streams to the LEFT toward 8% width. Fine flowing luminous filaments, subtle pearlescent dust and just a few tiny spark fragments near the trail, realistic light bloom with soft transparent edges. Very elegant, slender and restrained; trail thickness under 12% of image height, bright head under 6% of image height. No cartoon star shape, no circular moon, no thick triangle, no stylized vector stroke, no colored background, no text or logo. High-detail optical astronomy VFX, not pixel art. Render at the highest native resolution.",
-      "output": "dist/assets/effects/shooting-star-v1.png"
+      "output": "public/assets/effects/shooting-star-v1.png"
     }
   ]
 }

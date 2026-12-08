@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="640 -5 256 256">
   <title>Motocross Worldwide helmet</title>
-  <!-- Simplified from the helmet in assets/rider/dirtbike-ridden-v2.png. -->
+  <!-- Simplified from the dirtbike helmet embedded in rider-art.js. -->
   <path d="M684 29C719 19 752 19 779 28C810 40 843 63 880 79Q888 83 881 88L830 94L819 103L822 116L814 147L831 158L840 174L828 212Q821 225 814 222L656 139Q652 136 655 127L660 114L663 79Q665 58 681 41Z" fill="#e8e2c6" stroke="#202d30" stroke-width="7" stroke-linejoin="round"/>
   <path d="M684 29C719 21 751 22 776 30C794 37 815 50 829 61L800 65L774 79L719 48L688 42Z" fill="#faf5df"/>
   <path d="M727 40C754 38 780 46 805 67L790 67C772 54 751 46 727 40Z" fill="#263337"/>

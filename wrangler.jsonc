@@ -1,0 +1,13 @@
+{
+  "name": "motocross",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    {
+      "pattern": "motocross.johnloeber.com",
+      "custom_domain": true
+    }
+  ]
+}

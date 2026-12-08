@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../dist/engine.js';
+import '../public/engine.js';
 const {Ride,TRACKS,TAU,terrain,surface,surfaceSlope,edgeRadius,inGap,lavaLevel,angleDiff,slope}=globalThis.DustlineEngine;
 const dt=1/120;
 const balancedKeys=r=>{

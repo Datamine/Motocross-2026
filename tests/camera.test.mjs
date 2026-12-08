@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../dist/engine.js';
+import '../public/engine.js';
 const {Camera,Ride,TRACKS,terrain,surface,slope,angleDiff,backdropFrame}=globalThis.DustlineEngine;
 function assertRiderVisible(frame,ride,height){
   const center=ride.y-34*Math.cos(ride.angle),halfHeight=57*Math.abs(Math.cos(ride.angle))+56*Math.abs(Math.sin(ride.angle));

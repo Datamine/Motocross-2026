@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import '../dist/engine.js';
+import '../public/engine.js';
 const {TRACKS}=globalThis.DustlineEngine;
 
 test('eight terrains each ship three distinct native-detail background panels',()=>{
@@ -12,7 +12,7 @@ test('eight terrains each ship three distinct native-detail background panels',(
     const dimensions=[];
     for(const asset of track.backgroundPanels){
       assert.match(asset,/^assets\/backgrounds\/[a-z]+(?:-v\d+)?-(left|center|right)-hd\.png$/);
-      const bytes=fs.readFileSync(new URL(`../dist/${asset}`,import.meta.url));
+      const bytes=fs.readFileSync(new URL(`../public/${asset}`,import.meta.url));
       assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
       const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
       assert.ok(width>=1200&&height>=1200,`${asset} contains higher native detail`);
@@ -36,7 +36,7 @@ test('both the original and HD generation prompts are saved with the project',()
   const space=JSON.parse(fs.readFileSync(new URL('../art/rainbow-orbit-prompts-v2.json',import.meta.url),'utf8'));
   assert.equal(space.generator,'OpenAI built-in image_gen');assert.deepEqual(space.prompts.map(p=>p.id),['left','center','right','meteor']);
   for(const p of space.prompts)assert.ok(fs.existsSync(new URL(`../${p.output}`,import.meta.url)));
-  const meteor=fs.readFileSync(new URL('../dist/assets/effects/shooting-star-v1.png',import.meta.url));
+  const meteor=fs.readFileSync(new URL('../public/assets/effects/shooting-star-v1.png',import.meta.url));
   assert.equal(meteor[25],6,'shooting-star PNG has a real alpha channel');
 });
 
@@ -76,7 +76,7 @@ test('Portals uses the regenerated detailed laboratory panorama and saves its ge
   const track=TRACKS.find(t=>t.id==='rift'),spec=JSON.parse(fs.readFileSync(new URL('../art/portals-background-prompts-v2.json',import.meta.url),'utf8'));
   assert.equal(spec.generator,'OpenAI built-in image_gen');assert.equal(spec.prompts.length,3);
   for(const [i,p] of spec.prompts.entries()){
-    assert.equal(p.output,`dist/${track.backgroundPanels[i]}`);assert.match(p.prompt,/NO empty gray gradient/);
+    assert.equal(p.output,`public/${track.backgroundPanels[i]}`);assert.match(p.prompt,/NO empty gray gradient/);
     const bytes=fs.readFileSync(new URL(`../${p.output}`,import.meta.url));
     assert.ok(bytes.readUInt32BE(16)>=1200&&bytes.readUInt32BE(20)>=1200);
   }

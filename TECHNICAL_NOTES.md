@@ -1,12 +1,24 @@
 # Technical notes
 
-Implementation and asset reference for Motocross Worldwide. For playing and running the game, see the [README](README.md).
+Implementation and asset reference for Motocross 2026. For playing the game, see the [README](README.md).
 
 ## Runtime and checks
 
-A full-screen, client-side motocross game. Open `dist/index.html` directly in a browser, or run `npm run dev` and visit http://localhost:5173. No build step, packages, external assets, or APIs are required.
+A full-screen, client-side motocross game. Open `public/index.html` directly in a browser. All runtime code and artwork are bundled with the game.
 
-`npm run check` checks JavaScript syntax. `npm test` verifies all eight courses, missing gap collision surfaces, automatic recovery, score countdown and composition, stunts, keyboard controls, menus, render arguments, and saved records. UI tests use a simulated DOM and do not replace visual browser QA.
+Optional maintenance tests use Node's built-in runner directly: `node --test tests/*.test.mjs`. They verify all eight courses, missing gap collision surfaces, automatic recovery, score countdown and composition, stunts, keyboard controls, menus, render arguments, and saved records. UI tests use a simulated DOM and do not replace visual browser QA. These tools are independent of playing the game.
+
+## Repository layout
+
+`public/` is the complete playable site: `index.html`, `game.js`, `style.css`, the physics and rider scripts, the favicon, and `assets/`. Open `public/index.html` directly to play. Tests, source art prompts, maintenance scripts, and these notes live outside that folder.
+
+The root `wrangler.jsonc` points to `./public` using Cloudflare's [static assets configuration](https://developers.cloudflare.com/workers/static-assets/). Its application name and custom domain are configured there. `.openai/hosting.json` also points to `public/` for the connected site preview.
+
+## Production image inventory
+
+`public/assets/` contains only the 33 image files requested by the game: 24 background panels (three per terrain), seven Neon Rooftops materials and props, one Desert Run ground texture, and one shooting-star sprite. The four rider PNGs are embedded separately in `public/rider-art.js`; standalone copies are unnecessary. The SVG favicon is in `public/favicon.svg`.
+
+Superseded single-image backgrounds, the previous Space and Portals HD panels, and development preview sheets have been removed. Historical generation prompts remain in `art/`; their output paths record the original generation destinations and may refer to superseded files. Current production art retains its original image bytes and resolution. The UI tests visit every terrain and compare actual image requests with the asset directory, catching missing files and unused additions. The rider tests verify the embedded PNGs against their original source hashes.
 
 ## Courses and terrain geometry
 
@@ -41,11 +53,11 @@ Rainbow Orbit has four glowing road boost sections spread from the first big jum
 
 ## Neon Rooftops: buildings and layering
 
-Neon Rooftops uses 65 rectangular building sections rather than a continuous earth fill. Flat roof slabs have generated roofing material; building fronts use generated wall textures; eight widely spaced rear-roof props include exactly two HVAC units, two water tanks, two satellite dishes, and two solar arrays. The opening apartment facade extends well beyond the left edge of the starting view. Equipment is drawn behind all roof slabs, building faces, and ramps. All rectangular facade imagery, roof caps, gutters, and support braces are clipped below the exact curved road underside; one continuous foreground deck is drawn last across flats and ramps. The old raised roof cap has been removed, so building squares cannot protrude above or through the road substrate. Steel launch ramps follow the original wheel-contact curves between roof elevations, and no building or ramp fills the true gaps. The seven OpenAI-generated assets are bundled in `dist/assets/city/`, with prompts in `art/neon-rooftops-prompts-v1.json` and `art/neon-rooftops-props-prompts-v2.json`.
+Neon Rooftops uses 65 rectangular building sections rather than a continuous earth fill. Flat roof slabs have generated roofing material; building fronts use generated wall textures; eight widely spaced rear-roof props include exactly two HVAC units, two water tanks, two satellite dishes, and two solar arrays. The opening apartment facade extends well beyond the left edge of the starting view. Equipment is drawn behind all roof slabs, building faces, and ramps. All rectangular facade imagery, roof caps, gutters, and support braces are clipped below the exact curved road underside; one continuous foreground deck is drawn last across flats and ramps. The old raised roof cap has been removed, so building squares cannot protrude above or through the road substrate. Steel launch ramps follow the original wheel-contact curves between roof elevations, and no building or ramp fills the true gaps. The seven OpenAI-generated assets are bundled in `public/assets/city/`, with prompts in `art/neon-rooftops-prompts-v1.json` and `art/neon-rooftops-props-prompts-v2.json`.
 
 ## Desert Run: sandstone material
 
-Desert Run replaces the procedural substrate with an OpenAI-generated sandstone material (`dist/assets/desert/sandstone-ground-v1.png`). One cached 1,024-unit tile repeats continuously in world space beneath the road and down canyon walls, clipped to the existing terrain so crevices stay open. The image adds soft eroded sandstone strata and natural mineral grain without the procedural chips and flat fill bands. The existing material remains available while the image loads or if it fails. The full built-in image generation prompt is saved in `art/desert-ground-prompts-v1.json`.
+Desert Run replaces the procedural substrate with an OpenAI-generated sandstone material (`public/assets/desert/sandstone-ground-v1.png`). One cached 1,024-unit tile repeats continuously in world space beneath the road and down canyon walls, clipped to the existing terrain so crevices stay open. The image adds soft eroded sandstone strata and natural mineral grain without the procedural chips and flat fill bands. The existing material remains available while the image loads or if it fails. The full built-in image generation prompt is saved in `art/desert-ground-prompts-v1.json`.
 
 ## Lava Lands: crevices and pools
 
@@ -65,7 +77,7 @@ The camera keeps a fixed scale throughout each run, with the rider and foregroun
 
 ## Background images, loading, and mist
 
-Each terrain now uses a 3512 × 1254 panorama (about 2.8 times the original pixel count) assembled in-browser from three native 1254 × 1254 OpenAI-generated detail panels, with blended overlaps. The source PNGs are bundled in `dist/assets/backgrounds/*-hd.png`; generation prompts are in `art/background-prompts-hd.json`, `art/rainbow-orbit-prompts-v2.json`, and `art/riftworks-prompts.json`. The image shifts horizontally by 30% of the screen width from start to finish without tiling, mirroring, or changing scale. Rainbow Orbit uses the `space-v2-*-hd.png` panels: near-black space with a detailed blue-black ringed gas giant, a silver cratered moon, a bronze rocky world, and subtle nebulae and star fields, all in the generated artwork so the rainbow road stays visually distinct.
+Each terrain now uses a 3512 × 1254 panorama (about 2.8 times the original pixel count) assembled in-browser from three native 1254 × 1254 OpenAI-generated detail panels, with blended overlaps. The source PNGs are bundled in `public/assets/backgrounds/*-hd.png`; generation prompts are in `art/background-prompts-hd.json`, `art/rainbow-orbit-prompts-v2.json`, and `art/riftworks-prompts.json`. The image shifts horizontally by 30% of the screen width from start to finish without tiling, mirroring, or changing scale. Rainbow Orbit uses the `space-v2-*-hd.png` panels: near-black space with a detailed blue-black ringed gas giant, a silver cratered moon, a bronze rocky world, and subtle nebulae and star fields, all in the generated artwork so the rainbow road stays visually distinct.
 
 Portals uses three regenerated `rift-v2-*-hd.png` panels with visible laboratory architecture throughout the lower half, rather than an empty foggy void. Its background art is displayed 20% larger at a fixed scale while retaining the same horizontal travel. Generation prompts are saved in `art/portals-background-prompts-v2.json`.
 
@@ -83,7 +95,7 @@ Upper vehicle bodies and riders are enlarged while the wheel positions, circular
 
 All five color choices apply in gameplay, the main customization preview, and selection thumbnails. Wheel paint colors the rims, rotating spokes, and scooter discs while preserving dark tyre tread and fixed metal hardware. Existing saved looks receive the default silver wheel color. All four sprites preload and warm their paint caches at startup. Sprite-only rendering never falls back to the retired vector artwork; a pending selection keeps the previous sprite preview until the new one is ready.
 
-Source sprites are in `dist/assets/rider/*-ridden-v2.png`, with full built-in generation prompts in `art/rider-sprites-prompts-v2.json`. `dist/rider-art.js` embeds those PNGs so color editing also works when opening the game directly from the filesystem; recolored canvases are cached rather than repainted each frame.
+The four original PNG sprites are stored once as data URLs in `public/rider-art.js`, so color editing also works when opening the game directly from the filesystem. Full generation prompts, original filenames, and source SHA-256 hashes are saved in `art/rider-sprites-prompts-v2.json`. The `asset` metadata records each original filename; runtime images use `src`, not that path. Recolored canvases are cached rather than repainted each frame. Original PNGs can be extracted byte-for-byte with `node scripts/extract-rider-art.mjs /tmp/motocross-rider-art`.
 
 ## Interface, scoring, recovery, and effects
 
@@ -93,7 +105,7 @@ One combined score equals banked stunt points plus the remaining time bonus. The
 
 The score HUD shows elapsed riding time and a moving clock hand next to the remaining time bonus; both pause and freeze with the score. Stunt announcements and awarded points have a visible 2-pixel outer black outline and no backing panel. The label colors follow each terrain: sand gold, lime, park yellow, bright Alpine cyan, lava orange, neon mint, and space pink. Points remain bright white. Their labels and points are 4 pixels larger on both desktop and mobile; BONK uses the same outlined label style. At the finish the bike keeps coasting and settles onto the road while the score stays frozen. A compact results card appears exactly on the flag crossing, below the rider without dimming or blurring the ride, and its Next Track button has no drop shadow. The pause panel uses the same compact bottom position with a clear, unblurred game behind it. Modal score totals and primary buttons use the same dark forest green on every terrain, with cream button text, independent of terrain accent colors.
 
-Score, elapsed time, and hourglass bonus share a nearly opaque dark panel with full-opacity ivory text and icons on every terrain. The finish keeps the current vertical framing rather than lifting the whole course for the result card. Rainbow Orbit uses a generated transparent shooting-star sprite (`dist/assets/effects/shooting-star-v1.png`) for a single 1.6-second flight at about 38% course progress. Its flight pauses with the game, does not repeat after a fall, and resets on a fresh run. The old procedural star dots and circle moon overlays have been removed.
+Score, elapsed time, and hourglass bonus share a nearly opaque dark panel with full-opacity ivory text and icons on every terrain. The finish keeps the current vertical framing rather than lifting the whole course for the result card. Rainbow Orbit uses a generated transparent shooting-star sprite (`public/assets/effects/shooting-star-v1.png`) for a single 1.6-second flight at about 38% course progress. Its flight pauses with the game, does not repeat after a fall, and resets on a fresh run. The old procedural star dots and circle moon overlays have been removed.
 
 Head and body impacts show BONK; falling too far into a crevice or into lava shows OOPS. Side-wall contact below a crevice lip also counts as a fall, while a helmet landing on either rim still shows BONK. Both use the same outlined style and half-second pause while the bike stays at the crash position, then start the one-second recovery drop if lives remain. The final crash shows its matching label before opening Game Over, with the final score frozen at the crash. Manual retries still start the drop immediately.
 
